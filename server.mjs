@@ -15,13 +15,14 @@ const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const PORT = Number(process.env.PORT) || 8000;
 const GOOGLE_PLACES_API_KEY = process.env.GOOGLE_PLACES_API_KEY ?? "";
 const DATABASE_URL = process.env.DATABASE_URL ?? "";
+const IS_VERCEL = Boolean(process.env.VERCEL);
 const PASSWORD_MIN_LENGTH = 8;
 const REVIEW_MAX_LENGTH = 1_000;
 const LIST_NAME_MAX_LENGTH = 80;
 const LIST_DESCRIPTION_MAX_LENGTH = 300;
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 const ENABLE_GOOGLE_MAPS_SCRAPER =
-  process.env.ENABLE_GOOGLE_MAPS_SCRAPER !== "0" && isScraperInstalled();
+  !IS_VERCEL && process.env.ENABLE_GOOGLE_MAPS_SCRAPER !== "0" && isScraperInstalled();
 const MIME_TYPES = {
   ".css": "text/css; charset=utf-8",
   ".csv": "text/csv; charset=utf-8",
@@ -421,6 +422,37 @@ function sendJson(response, status, value, headers = {}) {
     ...headers,
   });
   response.end(JSON.stringify(value));
+}
+
+async function healthCheck(request, response) {
+  if (request.method !== "GET") {
+    response.writeHead(405, { Allow: "GET", "Cache-Control": "no-store" });
+    response.end();
+    return;
+  }
+  if (!DATABASE_URL) {
+    sendJson(response, 503, {
+      ok: false,
+      database: { configured: false, connected: false },
+    });
+    return;
+  }
+
+  try {
+    const sql = await database();
+    await sql`SELECT 1 AS connected`;
+    sendJson(response, 200, {
+      ok: true,
+      database: { configured: true, connected: true },
+      runtime: IS_VERCEL ? "vercel" : "node",
+    });
+  } catch (error) {
+    console.error("Database health check failed", error);
+    sendJson(response, 503, {
+      ok: false,
+      database: { configured: true, connected: false },
+    });
+  }
 }
 
 async function createAccount(request, response) {
@@ -1240,6 +1272,10 @@ const server = createServer(async (request, response) => {
   const requestUrl = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
 
   try {
+    if (requestUrl.pathname === "/api/health") {
+      await healthCheck(request, response);
+      return;
+    }
     if (requestUrl.pathname === "/api/accounts") {
       await createAccount(request, response);
       return;
@@ -1291,8 +1327,9 @@ const server = createServer(async (request, response) => {
   }
 });
 
-server.listen(PORT, "127.0.0.1", () => {
-  console.log(`UK Pub List is running at http://127.0.0.1:${PORT}`);
+const HOST = IS_VERCEL ? "0.0.0.0" : "127.0.0.1";
+server.listen(PORT, HOST, () => {
+  console.log(`Taproom is running on ${HOST}:${PORT}`);
   if (!GOOGLE_PLACES_API_KEY) {
     console.log("Google Places enrichment is disabled (GOOGLE_PLACES_API_KEY is not set).");
   }
@@ -1304,6 +1341,8 @@ server.listen(PORT, "127.0.0.1", () => {
   console.log(
     ENABLE_GOOGLE_MAPS_SCRAPER
       ? "gosom/google-maps-scraper enrichment is enabled (telemetry disabled; 30-day URL cache)."
-      : "gosom/google-maps-scraper enrichment is disabled (executable not found or explicitly disabled).",
+      : IS_VERCEL
+        ? "On-demand gosom scraping is disabled on Vercel; use Google Places or pre-enriched data."
+        : "gosom/google-maps-scraper enrichment is disabled (executable not found or explicitly disabled).",
   );
 });

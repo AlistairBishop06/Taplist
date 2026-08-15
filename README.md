@@ -115,6 +115,23 @@ The official Google Places connector is optional and billed according to the fie
 attributions are displayed on the profile. Running a basic static server still works,
 but disables this optional connector.
 
+## Vercel deployment
+
+Vercel detects `server.ts` and runs the existing Node HTTP application as one Fluid
+Compute function. Import the repository with the **Other** framework preset and leave
+the build command and output directory empty. Add the pooled Neon connection string as
+`DATABASE_URL` for Production and Preview, then create a new deployment.
+
+After deployment, open `/api/health`. A working database reports:
+
+```json
+{"ok":true,"database":{"configured":true,"connected":true},"runtime":"vercel"}
+```
+
+Vercel's function filesystem is not persistent, so on-demand gosom scraper jobs are
+disabled there. Set `GOOGLE_PLACES_API_KEY` for live production enrichment, or run the
+gosom scraper outside Vercel and persist its normalized results in durable storage.
+
 The app loads its data from `data/open_pubs.csv`, so it does not depend on a live API.
 The dataset is published by [GetTheData](https://www.getthedata.com/open-pubs), derived
 from Food Standards Agency Food Hygiene Ratings and the ONS Postcode Directory, and
