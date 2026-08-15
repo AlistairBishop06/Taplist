@@ -1234,6 +1234,73 @@ function initialiseCommunityReviews(pub) {
   });
 }
 
+function initialiseListSaving(pub) {
+  const button = document.querySelector("#save-to-list-button");
+  const panel = document.querySelector("#save-to-list-panel");
+  const status = document.querySelector("#save-to-list-status");
+  const form = document.querySelector("#save-to-list-form");
+  const select = document.querySelector("#save-to-list-select");
+  let loaded = false;
+
+  async function loadMemberLists() {
+    status.hidden = false;
+    status.textContent = "Loading your lists…";
+    form.hidden = true;
+    try {
+      const response = await fetch("/api/lists?mine=1");
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Your lists could not be loaded.");
+      select.replaceChildren();
+      for (const list of result.lists) {
+        const option = document.createElement("option");
+        option.value = list.id;
+        option.textContent = `${list.name} (${list.itemCount})`;
+        select.append(option);
+      }
+      if (!result.lists.length) {
+        status.textContent = "You do not have any lists yet. Create one on the Lists page first.";
+        return;
+      }
+      status.hidden = true;
+      form.hidden = false;
+      loaded = true;
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  }
+
+  button.addEventListener("click", () => {
+    panel.hidden = !panel.hidden;
+    button.setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden && !loaded) loadMemberLists();
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const submit = form.querySelector('[type="submit"]');
+    submit.disabled = true;
+    status.hidden = true;
+    try {
+      const response = await fetch("/api/list-items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ listId: select.value, pubId: pub.id }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "The pub could not be added.");
+      status.hidden = false;
+      status.textContent = "Added to your list.";
+      form.hidden = true;
+      loaded = false;
+    } catch (error) {
+      status.hidden = false;
+      status.textContent = error.message;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+}
+
 async function initialiseProfile() {
   if (!pubId) {
     profileStatus.hidden = true;
@@ -1249,6 +1316,7 @@ async function initialiseProfile() {
     profileStatus.hidden = true;
     profile.hidden = false;
     initialiseCommunityReviews(pub);
+    initialiseListSaving(pub);
 
     const [osmResult, fsaResult, googleResult, scrapedResult, wikipediaResult] = await Promise.allSettled([
       fetchOsmDetails(pub),

@@ -17,6 +17,8 @@ const GOOGLE_PLACES_API_KEY = process.env.GOOGLE_PLACES_API_KEY ?? "";
 const DATABASE_URL = process.env.DATABASE_URL ?? "";
 const PASSWORD_MIN_LENGTH = 8;
 const REVIEW_MAX_LENGTH = 1_000;
+const LIST_NAME_MAX_LENGTH = 80;
+const LIST_DESCRIPTION_MAX_LENGTH = 300;
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 const ENABLE_GOOGLE_MAPS_SCRAPER =
   process.env.ENABLE_GOOGLE_MAPS_SCRAPER !== "0" && isScraperInstalled();
@@ -38,6 +40,7 @@ let scraperQueue = Promise.resolve();
 const accountUsage = new Map();
 const loginUsage = new Map();
 const reviewUsage = new Map();
+const listUsage = new Map();
 const scryptAsync = promisify(scrypt);
 let databasePromise = null;
 
@@ -98,6 +101,33 @@ async function database() {
         CREATE INDEX IF NOT EXISTS pub_reviews_pub_id_index
         ON pub_reviews (pub_id, updated_at DESC)
       `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS pub_lists (
+          id UUID PRIMARY KEY,
+          account_id UUID NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+          name TEXT NOT NULL CHECK (CHAR_LENGTH(name) > 0 AND CHAR_LENGTH(name) <= 80),
+          description TEXT NOT NULL DEFAULT '' CHECK (CHAR_LENGTH(description) <= 300),
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS pub_lists_account_id_index
+        ON pub_lists (account_id, updated_at DESC)
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS pub_list_items (
+          list_id UUID NOT NULL REFERENCES pub_lists(id) ON DELETE CASCADE,
+          pub_id TEXT NOT NULL,
+          position INTEGER NOT NULL DEFAULT 0,
+          added_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          PRIMARY KEY (list_id, pub_id)
+        )
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS pub_list_items_list_position_index
+        ON pub_list_items (list_id, position, added_at)
+      `;
       return sql;
     })().catch((error) => {
       databasePromise = null;
@@ -129,6 +159,10 @@ function allowTimedAction(store, request, maximum) {
 
 function normalizedIdentity(value) {
   return value.trim().normalize("NFKC").toLocaleLowerCase("en-GB");
+}
+
+function isUuid(value) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 async function hashPassword(password) {
@@ -301,6 +335,43 @@ const PUBS_BY_ID = new Map(
     ];
   }),
 );
+
+function publicPub(pubId) {
+  const pub = PUBS_BY_ID.get(pubId);
+  if (!pub) return null;
+  return {
+    id: pubId,
+    name: pub.name,
+    address: pub.address,
+    postcode: pub.postcode,
+    latitude: pub.latitude,
+    longitude: pub.longitude,
+  };
+}
+
+function distanceInKilometres(firstLatitude, firstLongitude, secondLatitude, secondLongitude) {
+  const radians = (degrees) => degrees * Math.PI / 180;
+  const latitudeDelta = radians(secondLatitude - firstLatitude);
+  const longitudeDelta = radians(secondLongitude - firstLongitude);
+  const calculation =
+    Math.sin(latitudeDelta / 2) ** 2 +
+    Math.cos(radians(firstLatitude)) * Math.cos(radians(secondLatitude)) *
+    Math.sin(longitudeDelta / 2) ** 2;
+  return 6_371 * 2 * Math.atan2(Math.sqrt(calculation), Math.sqrt(1 - calculation));
+}
+
+function publicList(row, extra = {}) {
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description,
+    username: row.username,
+    itemCount: Number(row.item_count ?? 0),
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    ...extra,
+  };
+}
 
 function allowScraperRequest(request) {
   const day = new Date().toISOString().slice(0, 10);
@@ -660,6 +731,312 @@ async function pubReviews(request, requestUrl, response) {
   });
 }
 
+async function reviewDiscovery(request, requestUrl, response) {
+  if (request.method !== "GET") {
+    response.writeHead(405, { Allow: "GET", "Cache-Control": "no-store" });
+    response.end();
+    return;
+  }
+  if (!DATABASE_URL) {
+    sendJson(response, 200, { configured: false, weekly: [], allTime: [], nearby: [], recent: [] });
+    return;
+  }
+
+  const sql = await database();
+  const [weeklyRows, allTimeRows, recentRows] = await Promise.all([
+    sql`
+      SELECT pub_id, COUNT(*)::INTEGER AS review_count,
+             AVG(rating)::NUMERIC(3, 2) AS average_rating,
+             MAX(updated_at) AS last_review_at
+      FROM pub_reviews
+      WHERE updated_at >= NOW() - INTERVAL '7 days'
+      GROUP BY pub_id
+      ORDER BY review_count DESC, average_rating DESC, last_review_at DESC
+      LIMIT 20
+    `,
+    sql`
+      SELECT pub_id, COUNT(*)::INTEGER AS review_count,
+             AVG(rating)::NUMERIC(3, 2) AS average_rating,
+             MAX(updated_at) AS last_review_at
+      FROM pub_reviews
+      GROUP BY pub_id
+      ORDER BY average_rating DESC, review_count DESC, last_review_at DESC
+      LIMIT 500
+    `,
+    sql`
+      SELECT pub_reviews.id, pub_reviews.pub_id, pub_reviews.rating,
+             pub_reviews.review_text, pub_reviews.created_at,
+             pub_reviews.updated_at, accounts.username
+      FROM pub_reviews
+      JOIN accounts ON accounts.id = pub_reviews.account_id
+      ORDER BY pub_reviews.updated_at DESC
+      LIMIT 20
+    `,
+  ]);
+
+  const aggregate = (row) => {
+    const pub = publicPub(row.pub_id);
+    if (!pub) return null;
+    return {
+      ...pub,
+      reviewCount: Number(row.review_count),
+      averageRating: Number(row.average_rating),
+      lastReviewAt: row.last_review_at,
+    };
+  };
+  const allAggregates = allTimeRows.map(aggregate).filter(Boolean);
+  const latitude = Number(requestUrl.searchParams.get("lat"));
+  const longitude = Number(requestUrl.searchParams.get("lon"));
+  const hasLocation = Number.isFinite(latitude) && Number.isFinite(longitude) &&
+    Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180;
+  const nearby = hasLocation
+    ? allAggregates
+        .filter((pub) => Number.isFinite(pub.latitude) && Number.isFinite(pub.longitude))
+        .map((pub) => ({
+          ...pub,
+          distanceKm: distanceInKilometres(latitude, longitude, pub.latitude, pub.longitude),
+        }))
+        .filter((pub) => pub.distanceKm <= 80)
+        .sort((first, second) =>
+          second.averageRating - first.averageRating ||
+          second.reviewCount - first.reviewCount ||
+          first.distanceKm - second.distanceKm)
+        .slice(0, 12)
+    : [];
+
+  sendJson(response, 200, {
+    configured: true,
+    weekly: weeklyRows.map(aggregate).filter(Boolean).slice(0, 12),
+    allTime: allAggregates.slice(0, 12),
+    nearby,
+    recent: recentRows.map((row) => ({ ...publicReview(row), pub: publicPub(row.pub_id) })).filter((review) => review.pub),
+  });
+}
+
+async function pubLists(request, requestUrl, response) {
+  if (!DATABASE_URL) {
+    sendJson(response, request.method === "GET" ? 200 : 503, {
+      configured: false,
+      lists: [],
+      error: request.method === "GET" ? undefined : "Lists are not configured yet.",
+    });
+    return;
+  }
+  const sql = await database();
+  const listId = requestUrl.searchParams.get("id") ?? "";
+  if (listId && !isUuid(listId)) {
+    sendJson(response, 400, { error: "Invalid list ID." });
+    return;
+  }
+
+  if (request.method === "GET") {
+    const viewer = await signedInAccount(request);
+    if (requestUrl.searchParams.get("mine") === "1") {
+      if (!viewer) {
+        sendJson(response, 401, { error: "Log in to see your lists." });
+        return;
+      }
+      const rows = await sql`
+        SELECT pub_lists.id, pub_lists.name, pub_lists.description,
+               pub_lists.created_at, pub_lists.updated_at, accounts.username,
+               COUNT(pub_list_items.pub_id)::INTEGER AS item_count
+        FROM pub_lists
+        JOIN accounts ON accounts.id = pub_lists.account_id
+        LEFT JOIN pub_list_items ON pub_list_items.list_id = pub_lists.id
+        WHERE pub_lists.account_id = ${viewer.id}
+        GROUP BY pub_lists.id, accounts.username
+        ORDER BY pub_lists.updated_at DESC
+      `;
+      sendJson(response, 200, { configured: true, account: viewer, lists: rows.map((row) => publicList(row, { isOwn: true })) });
+      return;
+    }
+
+    if (listId) {
+      const [row] = await sql`
+        SELECT pub_lists.id, pub_lists.account_id, pub_lists.name, pub_lists.description,
+               pub_lists.created_at, pub_lists.updated_at, accounts.username,
+               COUNT(pub_list_items.pub_id)::INTEGER AS item_count
+        FROM pub_lists
+        JOIN accounts ON accounts.id = pub_lists.account_id
+        LEFT JOIN pub_list_items ON pub_list_items.list_id = pub_lists.id
+        WHERE pub_lists.id = ${listId}
+        GROUP BY pub_lists.id, accounts.username
+        LIMIT 1
+      `;
+      if (!row) {
+        sendJson(response, 404, { error: "That list does not exist." });
+        return;
+      }
+      const itemRows = await sql`
+        SELECT pub_id, position, added_at
+        FROM pub_list_items
+        WHERE list_id = ${listId}
+        ORDER BY position, added_at
+      `;
+      const items = itemRows.map((item) => ({ ...publicPub(item.pub_id), position: item.position, addedAt: item.added_at })).filter((item) => item.id);
+      sendJson(response, 200, {
+        configured: true,
+        list: publicList(row, { isOwn: viewer?.id === row.account_id, items }),
+      });
+      return;
+    }
+
+    const rows = await sql`
+      SELECT pub_lists.id, pub_lists.name, pub_lists.description,
+             pub_lists.created_at, pub_lists.updated_at, accounts.username,
+             COUNT(pub_list_items.pub_id)::INTEGER AS item_count
+      FROM pub_lists
+      JOIN accounts ON accounts.id = pub_lists.account_id
+      LEFT JOIN pub_list_items ON pub_list_items.list_id = pub_lists.id
+      GROUP BY pub_lists.id, accounts.username
+      ORDER BY item_count DESC, pub_lists.updated_at DESC
+      LIMIT 100
+    `;
+    sendJson(response, 200, { configured: true, lists: rows.map((row) => publicList(row)) });
+    return;
+  }
+
+  const viewer = await signedInAccount(request);
+  if (!viewer) {
+    sendJson(response, 401, { error: "Log in to manage pub lists." });
+    return;
+  }
+  if (!allowTimedAction(listUsage, request, 100)) {
+    sendJson(response, 429, { error: "Too many list changes. Try again later." });
+    return;
+  }
+  if ((request.method === "PATCH" || request.method === "DELETE") && !isUuid(listId)) {
+    sendJson(response, 400, { error: "A valid list ID is required." });
+    return;
+  }
+
+  if (request.method === "DELETE") {
+    const deleted = await sql`
+      DELETE FROM pub_lists WHERE id = ${listId} AND account_id = ${viewer.id}
+      RETURNING id
+    `;
+    if (!deleted.length) {
+      sendJson(response, 404, { error: "That list was not found or is not yours." });
+      return;
+    }
+    sendJson(response, 200, { deleted: true });
+    return;
+  }
+
+  if (request.method !== "POST" && request.method !== "PATCH") {
+    response.writeHead(405, { Allow: "GET, POST, PATCH, DELETE", "Cache-Control": "no-store" });
+    response.end();
+    return;
+  }
+  let body;
+  try {
+    body = await readJsonBody(request);
+  } catch (error) {
+    sendJson(response, error.status || 400, { error: error.message });
+    return;
+  }
+  const name = typeof body?.name === "string" ? body.name.trim() : "";
+  const description = typeof body?.description === "string" ? body.description.trim() : "";
+  if (!name || [...name].length > LIST_NAME_MAX_LENGTH) {
+    sendJson(response, 400, { error: `List names must contain 1–${LIST_NAME_MAX_LENGTH} characters.` });
+    return;
+  }
+  if ([...description].length > LIST_DESCRIPTION_MAX_LENGTH) {
+    sendJson(response, 400, { error: `List descriptions can contain up to ${LIST_DESCRIPTION_MAX_LENGTH} characters.` });
+    return;
+  }
+
+  if (request.method === "PATCH") {
+    const [row] = await sql`
+      UPDATE pub_lists SET name = ${name}, description = ${description}, updated_at = NOW()
+      WHERE id = ${listId} AND account_id = ${viewer.id}
+      RETURNING id, name, description, created_at, updated_at
+    `;
+    if (!row) {
+      sendJson(response, 404, { error: "That list was not found or is not yours." });
+      return;
+    }
+    sendJson(response, 200, { list: publicList({ ...row, username: viewer.username }) });
+    return;
+  }
+
+  const [row] = await sql`
+    INSERT INTO pub_lists (id, account_id, name, description)
+    VALUES (${randomUUID()}, ${viewer.id}, ${name}, ${description})
+    RETURNING id, name, description, created_at, updated_at
+  `;
+  sendJson(response, 201, { list: publicList({ ...row, username: viewer.username }) });
+}
+
+async function pubListItems(request, requestUrl, response) {
+  if (!DATABASE_URL) {
+    sendJson(response, 503, { error: "Lists are not configured yet." });
+    return;
+  }
+  if (request.method !== "POST" && request.method !== "DELETE") {
+    response.writeHead(405, { Allow: "POST, DELETE", "Cache-Control": "no-store" });
+    response.end();
+    return;
+  }
+  const viewer = await signedInAccount(request);
+  if (!viewer) {
+    sendJson(response, 401, { error: "Log in to edit pub lists." });
+    return;
+  }
+  const sql = await database();
+  let listId = requestUrl.searchParams.get("listId") ?? "";
+  let pubId = requestUrl.searchParams.get("pubId") ?? "";
+  if (request.method === "POST") {
+    let body;
+    try {
+      body = await readJsonBody(request);
+    } catch (error) {
+      sendJson(response, error.status || 400, { error: error.message });
+      return;
+    }
+    listId = typeof body?.listId === "string" ? body.listId : "";
+    pubId = typeof body?.pubId === "string" ? body.pubId : "";
+  }
+  if (!isUuid(listId)) {
+    sendJson(response, 400, { error: "Invalid list ID." });
+    return;
+  }
+  if (!PUBS_BY_ID.has(pubId)) {
+    sendJson(response, 404, { error: "Unknown pub ID." });
+    return;
+  }
+  const [ownedList] = await sql`SELECT id FROM pub_lists WHERE id = ${listId} AND account_id = ${viewer.id} LIMIT 1`;
+  if (!ownedList) {
+    sendJson(response, 404, { error: "That list was not found or is not yours." });
+    return;
+  }
+
+  if (request.method === "DELETE") {
+    const deleted = await sql`DELETE FROM pub_list_items WHERE list_id = ${listId} AND pub_id = ${pubId} RETURNING pub_id`;
+    if (!deleted.length) {
+      sendJson(response, 404, { error: "That pub is not in this list." });
+      return;
+    }
+    await sql`UPDATE pub_lists SET updated_at = NOW() WHERE id = ${listId}`;
+    sendJson(response, 200, { deleted: true });
+    return;
+  }
+
+  const inserted = await sql`
+    INSERT INTO pub_list_items (list_id, pub_id, position)
+    SELECT ${listId}, ${pubId}, COALESCE(MAX(position), -1) + 1
+    FROM pub_list_items WHERE list_id = ${listId}
+    ON CONFLICT (list_id, pub_id) DO NOTHING
+    RETURNING pub_id
+  `;
+  if (!inserted.length) {
+    sendJson(response, 409, { error: "That pub is already in this list." });
+    return;
+  }
+  await sql`UPDATE pub_lists SET updated_at = NOW() WHERE id = ${listId}`;
+  sendJson(response, 201, { added: true, pub: publicPub(pubId) });
+}
+
 async function scrapedGooglePlace(request, requestUrl, response) {
   const id = requestUrl.searchParams.get("id") ?? "";
   const pub = PUBS_BY_ID.get(id);
@@ -881,6 +1258,18 @@ const server = createServer(async (request, response) => {
     }
     if (requestUrl.pathname === "/api/reviews") {
       await pubReviews(request, requestUrl, response);
+      return;
+    }
+    if (requestUrl.pathname === "/api/review-discovery") {
+      await reviewDiscovery(request, requestUrl, response);
+      return;
+    }
+    if (requestUrl.pathname === "/api/lists") {
+      await pubLists(request, requestUrl, response);
+      return;
+    }
+    if (requestUrl.pathname === "/api/list-items") {
+      await pubListItems(request, requestUrl, response);
       return;
     }
     if (requestUrl.pathname === "/api/google-place") {

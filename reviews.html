@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Read and write pub reviews with the Taproom community." />
+    <meta name="description" content="Discover the most reviewed and highest-rated pubs on Taproom." />
     <title>Pub reviews · Taproom</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -11,41 +11,34 @@
     <header class="topbar">
       <div class="topbar-inner">
         <a class="brand" href="index.html" aria-label="Taproom home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Taproom</span></a>
-        <nav class="topbar-nav topbar-primary" aria-label="Primary navigation">
-          <a class="nav-link" href="pubs.html">Pubs</a><a class="nav-link" href="lists.html">Lists</a><a class="nav-link is-active" href="reviews.html">Reviews</a><a class="nav-link" href="pubs.html#map">Map</a>
-        </nav>
-        <div class="topbar-actions">
-          <button class="nav-search" type="button" data-site-search-toggle aria-label="Search Taproom" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg></button>
-          <span class="auth-links" data-auth-nav><a class="nav-link" href="account.html">Join</a><a class="nav-button" href="login.html">Log in</a></span>
-        </div>
+        <nav class="topbar-nav topbar-primary" aria-label="Primary navigation"><a class="nav-link" href="pubs.html">Pubs</a><a class="nav-link" href="lists.html">Lists</a><a class="nav-link is-active" href="reviews.html">Reviews</a><a class="nav-link" href="pubs.html#map">Map</a></nav>
+        <div class="topbar-actions"><button class="nav-search" type="button" data-site-search-toggle aria-label="Search Taproom" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg></button><span class="auth-links" data-auth-nav><a class="nav-link" href="account.html">Join</a><a class="nav-button" href="login.html">Log in</a></span></div>
       </div>
       <div class="site-search-panel" data-site-search-panel aria-hidden="true"><form class="site-search-form" action="pubs.html" method="get" role="search"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg><label class="visually-hidden" for="site-search-reviews">Search every pub</label><input id="site-search-reviews" data-site-search-input name="q" type="search" placeholder="Search pub, town or postcode" autocomplete="off" /><button type="submit">Search</button></form></div>
     </header>
 
     <main class="editorial-page-shell">
       <header class="editorial-page-header">
-        <div><p class="section-kicker">The community pub diary</p><h1>Tell people what the pint was really like.</h1><p>Rate pubs in half-star steps, leave a concise review and build a record of the places worth returning to.</p></div>
-        <a class="page-action" href="pubs.html">Find a pub to review</a>
+        <div><p class="section-kicker">Live community rankings</p><h1>What Taproom members really rate.</h1><p>Every chart below is calculated from member reviews stored in Taproom’s database—never editorial filler.</p></div>
+        <a class="page-action" href="pubs.html">Review a pub</a>
       </header>
 
-      <div class="reviews-page-grid">
-        <section class="review-feed-panel" aria-labelledby="recent-page-title">
-          <div class="section-bar"><div><p class="section-kicker">Latest activity</p><h2 id="recent-page-title">Recently reviewed</h2></div></div>
-          <div class="review-feed-empty"><span class="empty-stars" aria-hidden="true">★★★★★</span><h3>The first round is yours.</h3><p>No public reviews have been posted yet. Visit a pub profile to start Taproom’s community diary.</p><a href="pubs.html">Browse pubs</a></div>
-        </section>
-
-        <aside class="review-sidebar" aria-labelledby="review-next-title">
-          <div class="section-bar"><div><p class="section-kicker">Start somewhere good</p><h2 id="review-next-title">Popular to review now</h2></div></div>
-          <ol class="ranked-list">
-            <li><span class="rank">01</span><a href="pub.html?id=231883#community-reviews"><strong>The Pot Still</strong><small>Glasgow · ★ 4.8 Google</small></a><span class="row-arrow">→</span></li>
-            <li><span class="rank">02</span><a href="pub.html?id=326179#community-reviews"><strong>Marble Arch Inn</strong><small>Manchester · ★ 4.7 Google</small></a><span class="row-arrow">→</span></li>
-            <li><span class="rank">03</span><a href="pub.html?id=21444#community-reviews"><strong>The Spaniards Inn</strong><small>London · ★ 4.5 Google</small></a><span class="row-arrow">→</span></li>
-            <li><span class="rank">04</span><a href="pub.html?id=239488#community-reviews"><strong>Black Boy Inn</strong><small>Caernarfon · ★ 4.6 Google</small></a><span class="row-arrow">→</span></li>
-          </ol>
-        </aside>
+      <div class="review-discovery-grid">
+        <section class="review-chart" aria-labelledby="weekly-title"><div class="section-bar"><div><p class="section-kicker">Last seven days</p><h2 id="weekly-title">Most reviewed this week</h2></div></div><ol id="weekly-reviewed" class="ranked-list review-ranking" aria-live="polite"><li class="data-loading">Loading weekly reviews…</li></ol></section>
+        <section class="review-chart" aria-labelledby="all-time-title"><div class="section-bar"><div><p class="section-kicker">The community canon</p><h2 id="all-time-title">Best reviewed of all time</h2></div></div><ol id="all-time-reviewed" class="ranked-list review-ranking" aria-live="polite"><li class="data-loading">Loading all-time ratings…</li></ol></section>
       </div>
+
+      <section class="discovery-section review-nearby-section" aria-labelledby="nearby-reviews-title">
+        <div class="section-bar"><div><p class="section-kicker">Based on your position</p><h2 id="nearby-reviews-title">Best reviewed pubs near you</h2></div><button id="reviews-location-button" class="location-button" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s6-5.2 6-11a6 6 0 1 0-12 0c0 5.8 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg>Use my location</button></div>
+        <ol id="nearby-reviewed" class="ranked-list nearby-review-grid" aria-live="polite"><li class="data-empty">Choose “Use my location” to calculate this ranking.</li></ol>
+      </section>
+
+      <section class="discovery-section" aria-labelledby="recent-database-title">
+        <div class="section-bar"><div><p class="section-kicker">Latest from members</p><h2 id="recent-database-title">Recent reviews</h2></div></div>
+        <div id="database-review-feed" class="database-review-feed" aria-live="polite"><p class="data-loading">Loading reviews…</p></div>
+      </section>
       <footer class="home-footer"><a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Taproom</a><p>Good pubs, remembered together.</p></footer>
     </main>
-    <script src="site-nav.js" defer></script><script src="auth-nav.js" defer></script>
+    <script src="reviews.js" defer></script><script src="site-nav.js" defer></script><script src="auth-nav.js" defer></script>
   </body>
 </html>

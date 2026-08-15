@@ -58,8 +58,20 @@
             <p id="pub-address" class="profile-address"></p>
             <p id="location-note" class="location-note"></p>
             <div id="profile-actions" class="profile-actions"></div>
+            <button id="save-to-list-button" class="save-to-list-button" type="button" aria-expanded="false" aria-controls="save-to-list-panel">+ Add to list</button>
           </div>
         </header>
+
+        <section id="save-to-list-panel" class="save-to-list-panel" aria-labelledby="save-to-list-title" hidden>
+          <div><p class="eyebrow">Your pub playlists</p><h2 id="save-to-list-title">Add this pub to a list</h2></div>
+          <p id="save-to-list-status">Loading your lists…</p>
+          <form id="save-to-list-form" hidden>
+            <label for="save-to-list-select">Choose a list</label>
+            <select id="save-to-list-select" name="listId"></select>
+            <button type="submit">Add pub</button>
+          </form>
+          <a id="manage-lists-link" href="lists.html">Create or manage lists</a>
+        </section>
 
         <p id="live-status" class="live-status" aria-live="polite">
           <span class="spinner" aria-hidden="true"></span>

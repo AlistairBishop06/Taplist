@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A Taproom pub list." />
+    <title>Pub list · Taproom</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="editorial-page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="index.html" aria-label="Taproom home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Taproom</span></a>
+        <nav class="topbar-nav topbar-primary" aria-label="Primary navigation"><a class="nav-link" href="pubs.html">Pubs</a><a class="nav-link is-active" href="lists.html">Lists</a><a class="nav-link" href="reviews.html">Reviews</a><a class="nav-link" href="pubs.html#map">Map</a></nav>
+        <div class="topbar-actions"><button class="nav-search" type="button" data-site-search-toggle aria-label="Search Taproom" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg></button><span class="auth-links" data-auth-nav><a class="nav-link" href="account.html">Join</a><a class="nav-button" href="login.html">Log in</a></span></div>
+      </div>
+      <div class="site-search-panel" data-site-search-panel aria-hidden="true"><form class="site-search-form" action="pubs.html" method="get" role="search"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg><label class="visually-hidden" for="site-search-list">Search every pub</label><input id="site-search-list" data-site-search-input name="q" type="search" placeholder="Search pub, town or postcode" autocomplete="off" /><button type="submit">Search</button></form></div>
+    </header>
+
+    <main class="editorial-page-shell list-detail-shell">
+      <a class="account-back" href="lists.html">← All pub lists</a>
+      <p id="list-detail-status" class="data-loading" role="status">Loading list…</p>
+      <section id="list-detail" hidden>
+        <header class="list-detail-header">
+          <div><p class="section-kicker">Pub playlist</p><h1 id="list-detail-name"></h1><p id="list-detail-description"></p><p id="list-detail-meta" class="result-count"></p></div>
+          <div id="list-owner-actions" class="list-owner-actions" hidden><button type="button" data-edit-list>Edit</button><button type="button" class="danger" data-delete-list>Delete list</button></div>
+        </header>
+        <form id="list-edit-form" class="list-create-panel list-edit-form" hidden>
+          <label><span>List name</span><input name="name" type="text" maxlength="80" required /></label>
+          <label><span>Description</span><textarea name="description" maxlength="300" rows="3"></textarea></label>
+          <div class="list-form-actions"><button type="submit">Save changes</button><button type="button" data-cancel-edit>Cancel</button></div>
+          <p id="list-edit-message" class="list-form-message" role="status" hidden></p>
+        </form>
+        <div class="section-bar list-items-heading"><div><p class="section-kicker">In this list</p><h2>Pubs</h2></div><a class="section-link" href="pubs.html">Add another pub</a></div>
+        <ol id="list-pubs" class="list-detail-pubs" aria-live="polite"></ol>
+      </section>
+    </main>
+    <script src="list.js" defer></script><script src="site-nav.js" defer></script><script src="auth-nav.js" defer></script>
+  </body>
+</html>
