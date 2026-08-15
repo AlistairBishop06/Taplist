@@ -1025,6 +1025,171 @@ function renderPhotos(pub, photos) {
   }
 }
 
+function renderReviewStars(container, rating) {
+  container.replaceChildren();
+  container.setAttribute("aria-label", `${Number(rating).toFixed(1)} out of 5 stars`);
+  for (let index = 0; index < 5; index += 1) {
+    const star = document.createElement("span");
+    star.className = "review-star";
+    const fill = Math.max(0, Math.min(1, rating - index)) * 100;
+    star.style.setProperty("--fill", `${fill}%`);
+    star.textContent = "★";
+    star.setAttribute("aria-hidden", "true");
+    container.append(star);
+  }
+}
+
+function renderCommunityReviewList(reviews) {
+  const list = document.querySelector("#review-list");
+  const summary = document.querySelector("#review-summary");
+  list.replaceChildren();
+  if (!reviews.length) {
+    summary.textContent = "No reviews yet";
+    const message = document.createElement("p");
+    message.className = "unavailable";
+    message.textContent = "Be the first member to review this pub.";
+    list.append(message);
+    return;
+  }
+
+  const average = reviews.reduce((total, review) => total + review.rating, 0) / reviews.length;
+  summary.textContent = `${average.toFixed(1)} average · ${reviews.length.toLocaleString("en-GB")} ${reviews.length === 1 ? "review" : "reviews"}`;
+  for (const review of reviews) {
+    const card = document.createElement("article");
+    card.className = "review-card";
+    const header = document.createElement("div");
+    header.className = "review-card-header";
+    const author = document.createElement("p");
+    author.className = "review-author";
+    author.textContent = review.username;
+    const stars = document.createElement("div");
+    stars.className = "review-stars";
+    renderReviewStars(stars, review.rating);
+    header.append(author, stars);
+    const copy = document.createElement("p");
+    copy.className = "review-copy";
+    copy.textContent = review.text;
+    const date = document.createElement("p");
+    date.className = "review-date";
+    date.textContent = `Updated ${formatDate(review.updatedAt)}`;
+    card.append(header, copy, date);
+    list.append(card);
+  }
+}
+
+async function fetchCommunityReviews(pub) {
+  const url = new URL("/api/reviews", window.location.origin);
+  url.searchParams.set("pubId", pub.id);
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Reviews could not be loaded.");
+  return response.json();
+}
+
+async function fetchAccountProfile() {
+  const response = await fetch("/api/me");
+  if (!response.ok) throw new Error("Account details could not be loaded.");
+  return response.json();
+}
+
+async function refreshCommunityReviews(pub, accountProfile = null) {
+  const [reviewData, memberData] = await Promise.all([
+    fetchCommunityReviews(pub),
+    accountProfile ? Promise.resolve(accountProfile) : fetchAccountProfile(),
+  ]);
+  const form = document.querySelector("#review-form");
+  const loginPrompt = document.querySelector("#review-login-prompt");
+  const summary = document.querySelector("#review-summary");
+  renderCommunityReviewList(reviewData.reviews);
+
+  if (!reviewData.configured || !memberData.configured) {
+    form.hidden = true;
+    loginPrompt.hidden = true;
+    summary.textContent = "Reviews are not configured";
+    return memberData;
+  }
+  if (!memberData.account) {
+    form.hidden = true;
+    loginPrompt.hidden = false;
+    return memberData;
+  }
+
+  loginPrompt.hidden = true;
+  form.hidden = false;
+  const ownReview = memberData.reviews.find((review) => review.pubId === pub.id);
+  const rating = ownReview?.rating ?? 3;
+  form.elements.rating.value = rating;
+  form.elements.text.value = ownReview?.text ?? "";
+  document.querySelector("#review-submit").textContent = ownReview ? "Update review" : "Publish review";
+  updateReviewComposer();
+  return memberData;
+}
+
+function updateReviewComposer() {
+  const ratingInput = document.querySelector("#review-rating");
+  const textInput = document.querySelector("#review-text");
+  const rating = Number(ratingInput.value);
+  document.querySelector("#review-rating-output").textContent = `${rating.toFixed(1)} stars`;
+  renderReviewStars(document.querySelector("#review-star-preview"), rating);
+  document.querySelector("#review-character-count").textContent =
+    `${[...textInput.value].length.toLocaleString("en-GB")} / 1,000`;
+}
+
+function initialiseCommunityReviews(pub) {
+  const form = document.querySelector("#review-form");
+  const ratingInput = document.querySelector("#review-rating");
+  const textInput = document.querySelector("#review-text");
+  const submit = document.querySelector("#review-submit");
+  const message = document.querySelector("#review-form-message");
+  const loginLink = document.querySelector("#review-login-link");
+  loginLink.href = `login.html?next=${encodeURIComponent(`/pub.html?id=${pub.id}#community-reviews`)}`;
+  ratingInput.addEventListener("input", updateReviewComposer);
+  textInput.addEventListener("input", updateReviewComposer);
+  updateReviewComposer();
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    message.hidden = true;
+    const text = textInput.value.trim();
+    if (!text || [...text].length > 1_000) {
+      message.textContent = "Review text must contain 1–1,000 characters.";
+      message.classList.add("is-error");
+      message.hidden = false;
+      return;
+    }
+    submit.disabled = true;
+    submit.textContent = "Saving…";
+    try {
+      const response = await fetch("/api/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pubId: pub.id, rating: Number(ratingInput.value), text }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "The review could not be saved.");
+      message.textContent = "Your review has been saved.";
+      message.classList.remove("is-error");
+      message.hidden = false;
+      await refreshCommunityReviews(pub);
+    } catch (error) {
+      message.textContent = error.message;
+      message.classList.add("is-error");
+      message.hidden = false;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  refreshCommunityReviews(pub).catch((error) => {
+    document.querySelector("#review-summary").textContent = "Reviews unavailable";
+    const list = document.querySelector("#review-list");
+    list.replaceChildren();
+    const messageElement = document.createElement("p");
+    messageElement.className = "unavailable";
+    messageElement.textContent = error.message;
+    list.append(messageElement);
+  });
+}
+
 async function initialiseProfile() {
   if (!pubId) {
     profileStatus.hidden = true;
@@ -1039,6 +1204,7 @@ async function initialiseProfile() {
     renderLocalProfile(pub);
     profileStatus.hidden = true;
     profile.hidden = false;
+    initialiseCommunityReviews(pub);
 
     const [osmResult, fsaResult, googleResult, scrapedResult, wikipediaResult] = await Promise.allSettled([
       fetchOsmDetails(pub),

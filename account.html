@@ -16,7 +16,7 @@
         <p class="eyebrow">Your pub list</p>
         <h1 id="account-title">Create an account.</h1>
         <p class="account-intro">
-          Choose any username and password. Your username and email simply need to be unique.
+          Your username and email need to be unique. Passwords must contain at least eight characters.
         </p>
 
         <form id="account-form" novalidate>
@@ -27,14 +27,15 @@
               name="username"
               type="text"
               autocomplete="username"
+              required
               aria-describedby="username-note"
             />
-            <small id="username-note">No length or character requirements.</small>
+            <small id="username-note">No username length or character requirements.</small>
           </label>
 
           <label class="account-field">
             <span>Email</span>
-            <input id="email" name="email" type="text" inputmode="email" autocomplete="email" />
+            <input id="email" name="email" type="text" inputmode="email" autocomplete="email" required />
           </label>
 
           <label class="account-field">
@@ -44,9 +45,11 @@
               name="password"
               type="password"
               autocomplete="new-password"
+              minlength="8"
+              required
               aria-describedby="password-note"
             />
-            <small id="password-note">No length or complexity requirements.</small>
+            <small id="password-note">At least 8 characters; no other complexity requirements.</small>
           </label>
 
           <button id="create-account" class="account-submit" type="submit">
@@ -55,6 +58,7 @@
         </form>
 
         <div id="account-message" class="account-message" role="status" aria-live="polite" hidden></div>
+        <p class="account-switch">Already have an account? <a href="login.html">Log in</a>.</p>
       </section>
     </main>
 

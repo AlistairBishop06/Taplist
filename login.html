@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Log in to the UK Pub List." />
+    <title>Log in · UK Pub List</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="account.css" />
+  </head>
+  <body>
+    <main class="account-shell">
+      <a class="account-back" href="index.html">← Back to all pubs</a>
+
+      <section class="account-card" aria-labelledby="login-title">
+        <p class="eyebrow">Welcome back</p>
+        <h1 id="login-title">Log in.</h1>
+        <p class="account-intro">Use either your username or email address.</p>
+
+        <form id="login-form" novalidate>
+          <label class="account-field">
+            <span>Username or email</span>
+            <input id="identity" name="identity" type="text" autocomplete="username" required />
+          </label>
+
+          <label class="account-field">
+            <span>Password</span>
+            <input id="password" name="password" type="password" autocomplete="current-password" required />
+          </label>
+
+          <button id="login-button" class="account-submit" type="submit">Log in</button>
+        </form>
+
+        <div id="login-message" class="account-message is-error" role="alert" hidden></div>
+        <p class="account-switch">New here? <a href="account.html">Create an account</a>.</p>
+      </section>
+    </main>
+
+    <script src="login.js" defer></script>
+  </body>
+</html>

@@ -17,7 +17,11 @@ form.addEventListener("submit", async (event) => {
   const password = form.elements.password.value;
 
   if (!username.trim() || !email.trim()) {
-    showMessage("Enter a username and email. The password may be any value.", true);
+    showMessage("Enter a username and email.", true);
+    return;
+  }
+  if ([...password].length < 8) {
+    showMessage("Password must contain at least 8 characters.", true);
     return;
   }
 
@@ -33,8 +37,7 @@ form.addEventListener("submit", async (event) => {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || "The account could not be created.");
 
-    form.reset();
-    showMessage(`Account created for ${result.account.username}.`);
+    window.location.assign("me.html");
   } catch (error) {
     showMessage(error.message, true);
   } finally {

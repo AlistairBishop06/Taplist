@@ -15,7 +15,10 @@
     <main class="profile-shell">
       <nav class="profile-nav" aria-label="Profile navigation">
         <a class="back-link" href="index.html">← Back to all pubs</a>
-        <a class="account-link" href="account.html">Create account</a>
+        <span class="auth-links" data-auth-nav>
+          <a class="account-link" href="account.html">Create account</a>
+          <a class="account-link" href="login.html">Log in</a>
+        </span>
       </nav>
 
       <div id="profile-status" class="profile-loading" role="status">
@@ -126,6 +129,44 @@
             <div id="menu-content"></div>
           </section>
 
+          <section id="community-reviews" class="profile-section" aria-labelledby="reviews-title">
+            <div class="section-heading review-heading">
+              <div>
+                <p class="eyebrow">Community</p>
+                <h2 id="reviews-title">Pub reviews</h2>
+              </div>
+              <p id="review-summary" class="review-summary">Loading reviews…</p>
+            </div>
+
+            <div id="review-login-prompt" class="review-login-prompt" hidden>
+              <p>Log in to rate and review this pub.</p>
+              <a id="review-login-link" class="button-link primary" href="login.html">Log in</a>
+            </div>
+
+            <form id="review-form" class="review-form" hidden>
+              <div class="review-rating-field">
+                <label for="review-rating">Your rating</label>
+                <div id="review-star-preview" class="review-stars large" aria-live="polite"></div>
+                <input id="review-rating" name="rating" type="range" min="1" max="5" step="0.5" value="3" />
+                <output id="review-rating-output" for="review-rating">3.0 stars</output>
+              </div>
+
+              <label class="review-text-field" for="review-text">
+                <span>Your review</span>
+                <textarea id="review-text" name="text" rows="6" maxlength="1000" required></textarea>
+              </label>
+              <div class="review-form-footer">
+                <span id="review-character-count">0 / 1,000</span>
+                <button id="review-submit" class="button-link primary" type="submit">Publish review</button>
+              </div>
+              <p id="review-form-message" class="review-form-message" role="status" aria-live="polite" hidden></p>
+            </form>
+
+            <div id="review-list" class="review-list">
+              <p class="unavailable">Loading community reviews…</p>
+            </div>
+          </section>
+
           <section class="profile-section" aria-labelledby="contact-title">
             <div class="section-heading">
               <p class="eyebrow">Details</p>
@@ -148,5 +189,6 @@
     </main>
 
     <script src="profile.js" defer></script>
+    <script src="auth-nav.js" defer></script>
   </body>
 </html>

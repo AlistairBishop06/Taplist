@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Your UK Pub List account and reviews." />
+    <title>My profile · UK Pub List</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="member.css" />
+  </head>
+  <body>
+    <main class="member-shell">
+      <nav class="member-nav" aria-label="Profile navigation">
+        <a class="member-back" href="index.html">← Back to all pubs</a>
+        <button id="logout-button" class="member-logout" type="button" hidden>Log out</button>
+      </nav>
+
+      <div id="member-loading" class="member-loading" role="status">Loading your profile…</div>
+      <section id="member-error" class="member-error" hidden>
+        <p class="eyebrow">Profile unavailable</p>
+        <h1>Log in to see your profile.</h1>
+        <p id="member-error-message"></p>
+        <a class="account-link" href="login.html">Log in</a>
+      </section>
+
+      <article id="member-profile" hidden>
+        <header class="member-header">
+          <p class="eyebrow">Member profile</p>
+          <h1 id="member-username"></h1>
+          <p id="member-meta" class="member-meta"></p>
+        </header>
+
+        <section class="member-reviews" aria-labelledby="member-reviews-title">
+          <div class="member-section-heading">
+            <p class="eyebrow">Diary</p>
+            <h2 id="member-reviews-title">Your pub reviews</h2>
+          </div>
+          <div id="member-review-list" class="member-review-list"></div>
+        </section>
+      </article>
+    </main>
+
+    <script src="me.js" defer></script>
+  </body>
+</html>

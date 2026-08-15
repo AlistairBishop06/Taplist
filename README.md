@@ -46,11 +46,17 @@ Copy-Item .env.example .env
 npm start
 ```
 
-On the first account request, the server creates its `accounts` table and
-case-insensitive unique indexes for username and email. Passwords are hashed with
-Node's built-in `scrypt` and are never returned by the API. There are no username or
-password length, character, or complexity rules; username and email must be present,
-and both must be unique. An empty password is accepted as requested.
+On the first account request, the server creates its `accounts`, `sessions` and
+`pub_reviews` tables, plus case-insensitive unique indexes for username and email.
+Passwords are hashed with Node's built-in `scrypt` and are never returned by the API.
+Usernames have no length or character rules. Passwords require at least 8 characters
+but have no other complexity rules.
+
+Accounts can log in with either username or email. Sessions use a random, hashed token
+in an `HttpOnly`, `SameSite=Lax` cookie and expire after 30 days. Signed-in members
+have a profile at `me.html`, and can publish or update one review per pub. Ratings run
+from 1 to 5 in half-star steps and review text is limited to 1,000 characters. These
+constraints are checked by both the API and Postgres.
 
 The `.env` file and `node_modules` are ignored by Git. Never put the Neon connection
 string in browser code or commit it to the repository.

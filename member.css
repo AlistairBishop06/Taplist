@@ -1,0 +1,113 @@
+.member-shell {
+  width: min(100% - 32px, 920px);
+  margin: 0 auto;
+  padding: 38px 0 72px;
+}
+
+.member-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 62px;
+}
+
+.member-back {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.member-logout {
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.member-header h1,
+.member-error h1 {
+  margin-bottom: 18px;
+  font-size: clamp(2.8rem, 8vw, 5.4rem);
+}
+
+.member-meta {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.member-loading,
+.member-error {
+  min-height: 50vh;
+}
+
+.member-reviews {
+  margin-top: 72px;
+}
+
+.member-section-heading {
+  margin-bottom: 24px;
+}
+
+.member-section-heading h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-weight: 500;
+}
+
+.member-review-list {
+  display: grid;
+  gap: 12px;
+}
+
+.member-review-card {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.member-review-card h3 {
+  margin-bottom: 5px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.35rem;
+}
+
+.member-review-card h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.member-review-card h3 a:hover {
+  color: var(--accent);
+}
+
+.member-review-location,
+.member-review-date {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.member-rating {
+  margin: 16px 0 10px;
+  color: var(--accent);
+  font-weight: 850;
+}
+
+.member-review-text {
+  margin-bottom: 0;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 560px) {
+  .member-shell {
+    width: min(100% - 20px, 920px);
+    padding-top: 24px;
+  }
+}

@@ -1,7 +1,7 @@
 import { createReadStream } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { createServer } from "node:http";
-import { randomBytes, randomUUID, scrypt } from "node:crypto";
+import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import { extname, resolve, sep } from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
@@ -15,6 +15,9 @@ const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const PORT = Number(process.env.PORT) || 8000;
 const GOOGLE_PLACES_API_KEY = process.env.GOOGLE_PLACES_API_KEY ?? "";
 const DATABASE_URL = process.env.DATABASE_URL ?? "";
+const PASSWORD_MIN_LENGTH = 8;
+const REVIEW_MAX_LENGTH = 1_000;
+const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 const ENABLE_GOOGLE_MAPS_SCRAPER =
   process.env.ENABLE_GOOGLE_MAPS_SCRAPER !== "0" && isScraperInstalled();
 const MIME_TYPES = {
@@ -33,6 +36,8 @@ const scraperUsage = { day: "", total: 0, byAddress: new Map() };
 const scraperJobs = new Map();
 let scraperQueue = Promise.resolve();
 const accountUsage = new Map();
+const loginUsage = new Map();
+const reviewUsage = new Map();
 const scryptAsync = promisify(scrypt);
 let databasePromise = null;
 
@@ -61,6 +66,38 @@ async function database() {
         CREATE UNIQUE INDEX IF NOT EXISTS accounts_email_normalized_unique
         ON accounts (email_normalized)
       `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS sessions (
+          token_hash TEXT PRIMARY KEY,
+          account_id UUID NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+          expires_at TIMESTAMPTZ NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS sessions_account_id_index
+        ON sessions (account_id)
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS pub_reviews (
+          id UUID PRIMARY KEY,
+          account_id UUID NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+          pub_id TEXT NOT NULL,
+          rating NUMERIC(2, 1) NOT NULL CHECK (
+            rating >= 1 AND rating <= 5 AND rating * 2 = TRUNC(rating * 2)
+          ),
+          review_text TEXT NOT NULL CHECK (
+            CHAR_LENGTH(review_text) > 0 AND CHAR_LENGTH(review_text) <= 1000
+          ),
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          UNIQUE (account_id, pub_id)
+        )
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS pub_reviews_pub_id_index
+        ON pub_reviews (pub_id, updated_at DESC)
+      `;
       return sql;
     })().catch((error) => {
       databasePromise = null;
@@ -80,6 +117,16 @@ function allowAccountCreation(request) {
   return true;
 }
 
+function allowTimedAction(store, request, maximum) {
+  const now = Date.now();
+  const address = request.socket.remoteAddress ?? "unknown";
+  const recent = (store.get(address) ?? []).filter((time) => now - time < 60 * 60 * 1_000);
+  if (recent.length >= maximum) return false;
+  recent.push(now);
+  store.set(address, recent);
+  return true;
+}
+
 function normalizedIdentity(value) {
   return value.trim().normalize("NFKC").toLocaleLowerCase("en-GB");
 }
@@ -88,6 +135,86 @@ async function hashPassword(password) {
   const salt = randomBytes(16);
   const derived = await scryptAsync(password, salt, 64, { N: 16_384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
   return `scrypt-v1$16384$8$1$${salt.toString("base64url")}$${derived.toString("base64url")}`;
+}
+
+async function verifyPassword(password, storedHash) {
+  const [version, cost, blockSize, parallelization, saltValue, hashValue] =
+    String(storedHash).split("$");
+  if (version !== "scrypt-v1" || !saltValue || !hashValue) return false;
+  const expected = Buffer.from(hashValue, "base64url");
+  const actual = await scryptAsync(password, Buffer.from(saltValue, "base64url"), expected.length, {
+    N: Number(cost),
+    r: Number(blockSize),
+    p: Number(parallelization),
+    maxmem: 64 * 1024 * 1024,
+  });
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
+
+function cookieValue(request, name) {
+  for (const part of (request.headers.cookie ?? "").split(";")) {
+    const separator = part.indexOf("=");
+    if (separator < 0) continue;
+    if (part.slice(0, separator).trim() === name) return part.slice(separator + 1).trim();
+  }
+  return "";
+}
+
+function sessionHash(token) {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+function sessionCookie(request, token, maxAge = SESSION_MAX_AGE_SECONDS) {
+  const forwardedProtocol = request.headers["x-forwarded-proto"]?.split(",")[0]?.trim();
+  const secure = forwardedProtocol === "https" || request.socket.encrypted;
+  return [
+    `pub_session=${token}`,
+    "Path=/",
+    "HttpOnly",
+    "SameSite=Lax",
+    `Max-Age=${maxAge}`,
+    secure && "Secure",
+  ].filter(Boolean).join("; ");
+}
+
+async function createSession(sql, request, accountId) {
+  const token = randomBytes(32).toString("base64url");
+  const tokenHash = sessionHash(token);
+  const expiresAt = new Date(Date.now() + SESSION_MAX_AGE_SECONDS * 1_000).toISOString();
+  await sql`DELETE FROM sessions WHERE expires_at < NOW()`;
+  await sql`
+    INSERT INTO sessions (token_hash, account_id, expires_at)
+    VALUES (${tokenHash}, ${accountId}, ${expiresAt})
+  `;
+  return sessionCookie(request, token);
+}
+
+async function signedInAccount(request) {
+  if (!DATABASE_URL) return null;
+  const token = cookieValue(request, "pub_session");
+  if (!token) return null;
+  const sql = await database();
+  const [account] = await sql`
+    SELECT accounts.id, accounts.username, accounts.email, accounts.created_at
+    FROM sessions
+    JOIN accounts ON accounts.id = sessions.account_id
+    WHERE sessions.token_hash = ${sessionHash(token)}
+      AND sessions.expires_at > NOW()
+    LIMIT 1
+  `;
+  return account ?? null;
+}
+
+function publicReview(row) {
+  return {
+    id: row.id,
+    pubId: row.pub_id,
+    username: row.username,
+    rating: Number(row.rating),
+    text: row.review_text,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
 }
 
 async function readJsonBody(request) {
@@ -216,10 +343,11 @@ function allowGoogleRequest(request) {
   return true;
 }
 
-function sendJson(response, status, value) {
+function sendJson(response, status, value, headers = {}) {
   response.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
+    ...headers,
   });
   response.end(JSON.stringify(value));
 }
@@ -256,7 +384,11 @@ async function createAccount(request, response) {
   const username = body.username.trim();
   const email = body.email.trim();
   if (!username || !email) {
-    sendJson(response, 400, { error: "Enter a username and email. The password may be any value." });
+    sendJson(response, 400, { error: "Enter a username and email." });
+    return;
+  }
+  if ([...body.password].length < PASSWORD_MIN_LENGTH) {
+    sendJson(response, 400, { error: `Password must contain at least ${PASSWORD_MIN_LENGTH} characters.` });
     return;
   }
 
@@ -288,7 +420,8 @@ async function createAccount(request, response) {
       )
       RETURNING id, username, email, created_at
     `;
-    sendJson(response, 201, { account });
+    const cookie = await createSession(sql, request, account.id);
+    sendJson(response, 201, { account }, { "Set-Cookie": cookie });
   } catch (error) {
     if (error?.code === "23505" || /duplicate key|unique constraint/i.test(error?.message ?? "")) {
       sendJson(response, 409, { error: "That username or email is already in use." });
@@ -296,6 +429,195 @@ async function createAccount(request, response) {
     }
     throw error;
   }
+}
+
+async function logIn(request, response) {
+  if (request.method !== "POST") {
+    response.writeHead(405, { Allow: "POST", "Cache-Control": "no-store" });
+    response.end();
+    return;
+  }
+  if (!DATABASE_URL) {
+    sendJson(response, 503, { error: "Login is not configured yet." });
+    return;
+  }
+  if (!allowTimedAction(loginUsage, request, 30)) {
+    sendJson(response, 429, { error: "Too many login attempts. Try again later." });
+    return;
+  }
+
+  let body;
+  try {
+    body = await readJsonBody(request);
+  } catch (error) {
+    sendJson(response, error.status || 400, { error: error.message });
+    return;
+  }
+  if (typeof body?.identity !== "string" || typeof body?.password !== "string") {
+    sendJson(response, 400, { error: "Username or email and password must be text values." });
+    return;
+  }
+
+  const identity = normalizedIdentity(body.identity);
+  const sql = await database();
+  const [account] = await sql`
+    SELECT id, username, email, password_hash, created_at
+    FROM accounts
+    WHERE username_normalized = ${identity} OR email_normalized = ${identity}
+    LIMIT 1
+  `;
+  const passwordMatches = account && await verifyPassword(body.password, account.password_hash);
+  if (!passwordMatches) {
+    sendJson(response, 401, { error: "The username/email or password is incorrect." });
+    return;
+  }
+
+  const cookie = await createSession(sql, request, account.id);
+  sendJson(response, 200, {
+    account: {
+      id: account.id,
+      username: account.username,
+      email: account.email,
+      created_at: account.created_at,
+    },
+  }, { "Set-Cookie": cookie });
+}
+
+async function logOut(request, response) {
+  if (request.method !== "POST") {
+    response.writeHead(405, { Allow: "POST", "Cache-Control": "no-store" });
+    response.end();
+    return;
+  }
+  const token = cookieValue(request, "pub_session");
+  if (DATABASE_URL && token) {
+    const sql = await database();
+    await sql`DELETE FROM sessions WHERE token_hash = ${sessionHash(token)}`;
+  }
+  sendJson(response, 200, { signedOut: true }, {
+    "Set-Cookie": sessionCookie(request, "", 0),
+  });
+}
+
+async function accountProfile(request, response) {
+  if (request.method !== "GET") {
+    response.writeHead(405, { Allow: "GET", "Cache-Control": "no-store" });
+    response.end();
+    return;
+  }
+  if (!DATABASE_URL) {
+    sendJson(response, 200, { configured: false, account: null, reviews: [] });
+    return;
+  }
+  const account = await signedInAccount(request);
+  if (!account) {
+    sendJson(response, 200, { configured: true, account: null, reviews: [] });
+    return;
+  }
+  const sql = await database();
+  const rows = await sql`
+    SELECT id, pub_id, rating, review_text, created_at, updated_at
+    FROM pub_reviews
+    WHERE account_id = ${account.id}
+    ORDER BY updated_at DESC
+  `;
+  const reviews = rows.map((row) => {
+    const pub = PUBS_BY_ID.get(row.pub_id);
+    return {
+      id: row.id,
+      pubId: row.pub_id,
+      pubName: pub?.name || "Unknown pub",
+      pubLocation: pub?.address || "",
+      rating: Number(row.rating),
+      text: row.review_text,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    };
+  });
+  sendJson(response, 200, { configured: true, account, reviews });
+}
+
+async function pubReviews(request, requestUrl, response) {
+  if (request.method === "GET") {
+    const pubId = requestUrl.searchParams.get("pubId") ?? "";
+    if (!PUBS_BY_ID.has(pubId)) {
+      sendJson(response, 404, { error: "Unknown pub ID." });
+      return;
+    }
+    if (!DATABASE_URL) {
+      sendJson(response, 200, { configured: false, reviews: [] });
+      return;
+    }
+    const sql = await database();
+    const rows = await sql`
+      SELECT pub_reviews.id, pub_reviews.pub_id, pub_reviews.rating,
+             pub_reviews.review_text, pub_reviews.created_at,
+             pub_reviews.updated_at, accounts.username
+      FROM pub_reviews
+      JOIN accounts ON accounts.id = pub_reviews.account_id
+      WHERE pub_reviews.pub_id = ${pubId}
+      ORDER BY pub_reviews.updated_at DESC
+      LIMIT 100
+    `;
+    sendJson(response, 200, { configured: true, reviews: rows.map(publicReview) });
+    return;
+  }
+
+  if (request.method !== "POST") {
+    response.writeHead(405, { Allow: "GET, POST", "Cache-Control": "no-store" });
+    response.end();
+    return;
+  }
+  if (!DATABASE_URL) {
+    sendJson(response, 503, { error: "Reviews are not configured yet." });
+    return;
+  }
+  if (!allowTimedAction(reviewUsage, request, 60)) {
+    sendJson(response, 429, { error: "Too many review submissions. Try again later." });
+    return;
+  }
+  const account = await signedInAccount(request);
+  if (!account) {
+    sendJson(response, 401, { error: "Log in to leave a review." });
+    return;
+  }
+
+  let body;
+  try {
+    body = await readJsonBody(request);
+  } catch (error) {
+    sendJson(response, error.status || 400, { error: error.message });
+    return;
+  }
+  const pubId = typeof body?.pubId === "string" ? body.pubId : "";
+  const rating = Number(body?.rating);
+  const reviewText = typeof body?.text === "string" ? body.text.trim() : "";
+  if (!PUBS_BY_ID.has(pubId)) {
+    sendJson(response, 404, { error: "Unknown pub ID." });
+    return;
+  }
+  if (!Number.isFinite(rating) || rating < 1 || rating > 5 || !Number.isInteger(rating * 2)) {
+    sendJson(response, 400, { error: "Choose a rating from 1 to 5 stars in half-star steps." });
+    return;
+  }
+  if (!reviewText || [...reviewText].length > REVIEW_MAX_LENGTH) {
+    sendJson(response, 400, { error: `Review text must contain 1–${REVIEW_MAX_LENGTH} characters.` });
+    return;
+  }
+
+  const sql = await database();
+  const [row] = await sql`
+    INSERT INTO pub_reviews (id, account_id, pub_id, rating, review_text)
+    VALUES (${randomUUID()}, ${account.id}, ${pubId}, ${rating}, ${reviewText})
+    ON CONFLICT (account_id, pub_id) DO UPDATE SET
+      rating = EXCLUDED.rating,
+      review_text = EXCLUDED.review_text,
+      updated_at = NOW()
+    RETURNING id, pub_id, rating, review_text, created_at, updated_at
+  `;
+  sendJson(response, 200, {
+    review: publicReview({ ...row, username: account.username }),
+  });
 }
 
 async function scrapedGooglePlace(request, requestUrl, response) {
@@ -503,6 +825,22 @@ const server = createServer(async (request, response) => {
   try {
     if (requestUrl.pathname === "/api/accounts") {
       await createAccount(request, response);
+      return;
+    }
+    if (requestUrl.pathname === "/api/login") {
+      await logIn(request, response);
+      return;
+    }
+    if (requestUrl.pathname === "/api/logout") {
+      await logOut(request, response);
+      return;
+    }
+    if (requestUrl.pathname === "/api/me") {
+      await accountProfile(request, response);
+      return;
+    }
+    if (requestUrl.pathname === "/api/reviews") {
+      await pubReviews(request, requestUrl, response);
       return;
     }
     if (requestUrl.pathname === "/api/google-place") {

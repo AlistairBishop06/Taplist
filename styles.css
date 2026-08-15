@@ -44,6 +44,12 @@ a {
   margin-bottom: 42px;
 }
 
+.auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .account-link {
   display: inline-flex;
   align-items: center;
