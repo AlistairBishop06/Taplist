@@ -1039,7 +1039,26 @@ function renderReviewStars(container, rating) {
   }
 }
 
-function renderCommunityReviewList(reviews) {
+function editCommunityReview(review) {
+  const form = document.querySelector("#review-form");
+  form.elements.rating.value = review.rating;
+  form.elements.text.value = review.text;
+  document.querySelector("#review-submit").textContent = "Update review";
+  updateReviewComposer();
+  form.scrollIntoView({ behavior: "smooth", block: "center" });
+  window.setTimeout(() => form.elements.text.focus(), 350);
+}
+
+async function deleteCommunityReview(pub) {
+  const url = new URL("/api/reviews", window.location.origin);
+  url.searchParams.set("pubId", pub.id);
+  const response = await fetch(url, { method: "DELETE" });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "The review could not be deleted.");
+  await refreshCommunityReviews(pub);
+}
+
+function renderCommunityReviewList(reviews, pub) {
   const list = document.querySelector("#review-list");
   const summary = document.querySelector("#review-summary");
   list.replaceChildren();
@@ -1073,6 +1092,31 @@ function renderCommunityReviewList(reviews) {
     date.className = "review-date";
     date.textContent = `Updated ${formatDate(review.updatedAt)}`;
     card.append(header, copy, date);
+    if (review.isOwn) {
+      const actions = document.createElement("div");
+      actions.className = "review-actions";
+      const editButton = document.createElement("button");
+      editButton.className = "review-action";
+      editButton.type = "button";
+      editButton.textContent = "Edit review";
+      editButton.addEventListener("click", () => editCommunityReview(review));
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "review-action danger";
+      deleteButton.type = "button";
+      deleteButton.textContent = "Delete review";
+      deleteButton.addEventListener("click", async () => {
+        if (!window.confirm("Delete your review? This cannot be undone.")) return;
+        deleteButton.disabled = true;
+        try {
+          await deleteCommunityReview(pub);
+        } catch (error) {
+          window.alert(error.message);
+          deleteButton.disabled = false;
+        }
+      });
+      actions.append(editButton, deleteButton);
+      card.append(actions);
+    }
     list.append(card);
   }
 }
@@ -1099,7 +1143,7 @@ async function refreshCommunityReviews(pub, accountProfile = null) {
   const form = document.querySelector("#review-form");
   const loginPrompt = document.querySelector("#review-login-prompt");
   const summary = document.querySelector("#review-summary");
-  renderCommunityReviewList(reviewData.reviews);
+  renderCommunityReviewList(reviewData.reviews, pub);
 
   if (!reviewData.configured || !memberData.configured) {
     form.hidden = true;

@@ -549,22 +549,62 @@ async function pubReviews(request, requestUrl, response) {
       return;
     }
     const sql = await database();
+    const viewer = await signedInAccount(request);
     const rows = await sql`
       SELECT pub_reviews.id, pub_reviews.pub_id, pub_reviews.rating,
              pub_reviews.review_text, pub_reviews.created_at,
-             pub_reviews.updated_at, accounts.username
+             pub_reviews.updated_at, pub_reviews.account_id, accounts.username
       FROM pub_reviews
       JOIN accounts ON accounts.id = pub_reviews.account_id
       WHERE pub_reviews.pub_id = ${pubId}
       ORDER BY pub_reviews.updated_at DESC
       LIMIT 100
     `;
-    sendJson(response, 200, { configured: true, reviews: rows.map(publicReview) });
+    sendJson(response, 200, {
+      configured: true,
+      reviews: rows.map((row) => ({
+        ...publicReview(row),
+        isOwn: viewer?.id === row.account_id,
+      })),
+    });
+    return;
+  }
+
+  if (request.method === "DELETE") {
+    if (!DATABASE_URL) {
+      sendJson(response, 503, { error: "Reviews are not configured yet." });
+      return;
+    }
+    if (!allowTimedAction(reviewUsage, request, 60)) {
+      sendJson(response, 429, { error: "Too many review changes. Try again later." });
+      return;
+    }
+    const account = await signedInAccount(request);
+    if (!account) {
+      sendJson(response, 401, { error: "Log in to delete a review." });
+      return;
+    }
+    const pubId = requestUrl.searchParams.get("pubId") ?? "";
+    if (!PUBS_BY_ID.has(pubId)) {
+      sendJson(response, 404, { error: "Unknown pub ID." });
+      return;
+    }
+    const sql = await database();
+    const deleted = await sql`
+      DELETE FROM pub_reviews
+      WHERE account_id = ${account.id} AND pub_id = ${pubId}
+      RETURNING id
+    `;
+    if (!deleted.length) {
+      sendJson(response, 404, { error: "You do not have a review for this pub." });
+      return;
+    }
+    sendJson(response, 200, { deleted: true });
     return;
   }
 
   if (request.method !== "POST") {
-    response.writeHead(405, { Allow: "GET, POST", "Cache-Control": "no-store" });
+    response.writeHead(405, { Allow: "GET, POST, DELETE", "Cache-Control": "no-store" });
     response.end();
     return;
   }

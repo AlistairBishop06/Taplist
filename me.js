@@ -43,7 +43,33 @@ function renderReviews(reviews) {
     const date = document.createElement("p");
     date.className = "member-review-date";
     date.textContent = `Updated ${formatDate(review.updatedAt)}`;
-    card.append(heading, location, rating, text, date);
+    const actions = document.createElement("div");
+    actions.className = "member-review-actions";
+    const editLink = document.createElement("a");
+    editLink.className = "member-review-action";
+    editLink.href = `pub.html?id=${encodeURIComponent(review.pubId)}#community-reviews`;
+    editLink.textContent = "Edit review";
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "member-review-action danger";
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete review";
+    deleteButton.addEventListener("click", async () => {
+      if (!window.confirm(`Delete your review of ${review.pubName}? This cannot be undone.`)) return;
+      deleteButton.disabled = true;
+      try {
+        const url = new URL("/api/reviews", window.location.origin);
+        url.searchParams.set("pubId", review.pubId);
+        const response = await fetch(url, { method: "DELETE" });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "The review could not be deleted.");
+        await loadProfile();
+      } catch (error) {
+        window.alert(error.message);
+        deleteButton.disabled = false;
+      }
+    });
+    actions.append(editLink, deleteButton);
+    card.append(heading, location, rating, text, date, actions);
     container.append(card);
   }
 }
@@ -54,6 +80,7 @@ async function loadProfile() {
     if (!response.ok) throw new Error("The profile service is unavailable.");
     const result = await response.json();
     loading.hidden = true;
+    errorPanel.hidden = true;
     if (!result.configured) {
       errorMessage.textContent = "Add DATABASE_URL to .env and restart the server first.";
       errorPanel.hidden = false;

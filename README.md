@@ -54,9 +54,10 @@ but have no other complexity rules.
 
 Accounts can log in with either username or email. Sessions use a random, hashed token
 in an `HttpOnly`, `SameSite=Lax` cookie and expire after 30 days. Signed-in members
-have a profile at `me.html`, and can publish or update one review per pub. Ratings run
-from 1 to 5 in half-star steps and review text is limited to 1,000 characters. These
-constraints are checked by both the API and Postgres.
+have a profile at `me.html`, and can publish, edit or delete their own review for each
+pub. Edit and delete controls appear on both the pub page and member profile. Ratings
+run from 1 to 5 in half-star steps and review text is limited to 1,000 characters.
+Ownership and these constraints are checked by both the API and Postgres.
 
 The `.env` file and `node_modules` are ignored by Git. Never put the Neon connection
 string in browser code or commit it to the repository.
