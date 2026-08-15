@@ -1,7 +1,7 @@
 .member-shell {
-  width: min(100% - 32px, 920px);
+  width: min(100% - 32px, 900px);
   margin: 0 auto;
-  padding: 38px 0 72px;
+  padding: 24px 0 56px;
 }
 
 .member-nav {
@@ -9,36 +9,54 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 62px;
+  margin-bottom: 36px;
 }
 
 .member-back {
   color: var(--muted);
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 750;
   text-decoration: none;
 }
 
+.member-back:hover {
+  color: #fff;
+}
+
 .member-logout {
-  min-height: 40px;
-  padding: 8px 13px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  min-height: 32px;
+  padding: 6px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
   background: var(--surface);
-  color: var(--ink);
+  color: var(--muted);
   cursor: pointer;
+  font-size: 0.7rem;
   font-weight: 750;
+}
+
+.member-logout:hover {
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.member-header {
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
 }
 
 .member-header h1,
 .member-error h1 {
-  margin-bottom: 18px;
-  font-size: clamp(2.8rem, 8vw, 5.4rem);
+  margin-bottom: 9px;
+  font-size: clamp(2.2rem, 7vw, 4rem);
+  font-weight: 820;
 }
 
 .member-meta {
+  margin-bottom: 0;
   color: var(--muted);
-  line-height: 1.6;
+  font-size: 0.75rem;
+  line-height: 1.5;
 }
 
 .member-loading,
@@ -46,40 +64,51 @@
   min-height: 50vh;
 }
 
+.member-error .account-link {
+  margin-top: 8px;
+}
+
 .member-reviews {
-  margin-top: 72px;
+  margin-top: 38px;
 }
 
 .member-section-heading {
-  margin-bottom: 24px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
 }
 
 .member-section-heading h2 {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.8rem, 4vw, 2.5rem);
-  font-weight: 500;
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 820;
 }
 
 .member-review-list {
   display: grid;
-  gap: 12px;
+  gap: 6px;
 }
 
 .member-review-card {
-  padding: 22px;
+  padding: 15px 16px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 4px;
   background: var(--surface);
 }
 
+.member-review-card:hover {
+  border-color: var(--line-strong);
+  background: #1e252b;
+}
+
 .member-review-card h3 {
-  margin-bottom: 5px;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 1.35rem;
+  margin-bottom: 3px;
+  font-size: 0.98rem;
+  font-weight: 820;
 }
 
 .member-review-card h3 a {
-  color: var(--ink);
+  color: #fff;
   text-decoration: none;
 }
 
@@ -89,58 +118,67 @@
 
 .member-review-location,
 .member-review-date {
-  color: var(--muted);
-  font-size: 0.78rem;
+  margin-bottom: 0;
+  color: var(--muted-dark);
+  font-size: 0.66rem;
 }
 
 .member-rating {
-  margin: 16px 0 10px;
+  margin: 12px 0 7px;
   color: var(--accent);
+  font-size: 0.74rem;
   font-weight: 850;
 }
 
 .member-review-text {
-  margin-bottom: 0;
-  line-height: 1.65;
+  margin-bottom: 9px;
+  color: #cbd3d8;
+  font-size: 0.78rem;
+  line-height: 1.55;
   white-space: pre-wrap;
 }
 
 .member-review-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
-  padding-top: 14px;
+  gap: 6px;
+  margin-top: 11px;
+  padding-top: 10px;
   border-top: 1px solid var(--line);
 }
 
 .member-review-action {
   display: inline-flex;
+  min-height: 28px;
   align-items: center;
-  min-height: 34px;
-  padding: 7px 10px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: white;
-  color: var(--ink);
+  padding: 5px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: #171c20;
+  color: var(--muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.77rem;
+  font-size: 0.64rem;
   font-weight: 750;
   text-decoration: none;
 }
 
 .member-review-action:hover {
   border-color: var(--accent);
+  color: #fff;
 }
 
 .member-review-action.danger {
-  color: var(--accent);
+  color: var(--danger);
 }
 
 @media (max-width: 560px) {
   .member-shell {
-    width: min(100% - 20px, 920px);
-    padding-top: 24px;
+    width: min(100% - 20px, 900px);
+    padding-top: 18px;
+  }
+
+  .member-nav {
+    margin-bottom: 28px;
   }
 }

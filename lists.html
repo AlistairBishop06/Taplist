@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Browse curated pub lists from the Taproom community." />
+    <title>Pub lists · Taproom</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="editorial-page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="index.html" aria-label="Taproom home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Taproom</span></a>
+        <nav class="topbar-nav topbar-primary" aria-label="Primary navigation">
+          <a class="nav-link" href="pubs.html">Pubs</a><a class="nav-link is-active" href="lists.html">Lists</a><a class="nav-link" href="reviews.html">Reviews</a><a class="nav-link" href="pubs.html#map">Map</a>
+        </nav>
+        <div class="topbar-actions">
+          <button class="nav-search" type="button" data-site-search-toggle aria-label="Search Taproom" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg></button>
+          <span class="auth-links" data-auth-nav><a class="nav-link" href="account.html">Join</a><a class="nav-button" href="login.html">Log in</a></span>
+        </div>
+      </div>
+      <div class="site-search-panel" data-site-search-panel aria-hidden="true"><form class="site-search-form" action="pubs.html" method="get" role="search"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg><label class="visually-hidden" for="site-search-lists">Search every pub</label><input id="site-search-lists" data-site-search-input name="q" type="search" placeholder="Search pub, town or postcode" autocomplete="off" /><button type="submit">Search</button></form></div>
+    </header>
+
+    <main class="editorial-page-shell">
+      <header class="editorial-page-header">
+        <div><p class="section-kicker">Member-curated routes</p><h1>Pub lists for every kind of night.</h1><p>From perfect snugs to destination roasts, follow collections made by people who take a good local seriously.</p></div>
+        <a class="page-action" href="account.html">Start a list</a>
+      </header>
+
+      <section class="featured-list" aria-labelledby="featured-list-title">
+        <div class="featured-list-art" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="featured-list-copy"><p class="section-kicker">List of the week</p><h2 id="featured-list-title">London's best historic snugs</h2><p>Low ceilings, etched glass and the sort of corners that make an afternoon disappear. Eighteen enduring London pubs, ordered loosely from west to east.</p><div class="featured-list-meta"><span>18 pubs</span><span>1.2k likes</span><span>Updated Friday</span></div><a href="pubs.html?q=London">Explore London pubs →</a></div>
+      </section>
+
+      <section class="discovery-section" aria-labelledby="trending-page-title">
+        <div class="section-bar"><div><p class="section-kicker">Saved this week</p><h2 id="trending-page-title">Trending lists</h2></div></div>
+        <div class="list-grid list-page-grid">
+          <a class="editorial-list" href="pubs.html?q=London"><span class="list-stack" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>London's best historic snugs</strong><small>18 pubs · by properpint</small></span><em>1.2k likes</em></a>
+          <a class="editorial-list" href="pubs.html"><span class="list-stack stack-green" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Pub gardens worth crossing town for</strong><small>24 pubs · by sunnyintervals</small></span><em>864 likes</em></a>
+          <a class="editorial-list" href="pubs.html?q=Manchester"><span class="list-stack stack-blue" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>A proper pint in Manchester</strong><small>15 pubs · by northernquarter</small></span><em>721 likes</em></a>
+          <a class="editorial-list" href="pubs.html"><span class="list-stack stack-rust" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Sunday roasts worth the train</strong><small>20 pubs · by gravyboat</small></span><em>646 likes</em></a>
+          <a class="editorial-list" href="pubs.html?q=Edinburgh"><span class="list-stack stack-blue" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Edinburgh closes to hide in</strong><small>12 pubs · by oldtownpints</small></span><em>589 likes</em></a>
+          <a class="editorial-list" href="pubs.html?q=Cardiff"><span class="list-stack stack-green" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Cardiff before the match</strong><small>11 pubs · by redwall</small></span><em>472 likes</em></a>
+        </div>
+      </section>
+      <footer class="home-footer"><a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Taproom</a><p>Good pubs, remembered together.</p></footer>
+    </main>
+    <script src="site-nav.js" defer></script><script src="auth-nav.js" defer></script>
+  </body>
+</html>

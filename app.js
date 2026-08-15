@@ -26,6 +26,9 @@ const mapTab = document.querySelector("#map-tab");
 const listPanel = document.querySelector("#list-panel");
 const mapPanel = document.querySelector("#map-panel");
 const mapStatus = document.querySelector("#map-status");
+const initialUrl = new URL(window.location.href);
+const initialQuery = initialUrl.searchParams.get("q")?.trim() ?? "";
+const initialView = ["#map", "#map-tab"].includes(initialUrl.hash) ? "map" : "list";
 
 function parseCsv(csv) {
   const rows = [];
@@ -370,8 +373,9 @@ async function loadPubs() {
 
     status.hidden = true;
     search.disabled = false;
-    render();
-    if (state.activeView === "map") initialiseMap();
+    search.value = initialQuery;
+    filterPubs();
+    if (state.activeView === "map" || initialView === "map") switchView("map");
   } catch (error) {
     console.error(error);
     status.hidden = true;
@@ -397,5 +401,8 @@ showMore.addEventListener("click", () => {
   render();
 });
 retry.addEventListener("click", loadPubs);
+window.addEventListener("hashchange", () => {
+  if (["#map", "#map-tab"].includes(window.location.hash)) switchView("map");
+});
 
 loadPubs();

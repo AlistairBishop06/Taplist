@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Browse and map every pub in the Taproom UK pub guide." />
+    <title>Browse pubs · Taproom</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="directory-page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="index.html" aria-label="Taproom home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Taproom</span>
+        </a>
+        <nav class="topbar-nav topbar-primary" aria-label="Primary navigation">
+          <a class="nav-link is-active" href="pubs.html">Pubs</a>
+          <a class="nav-link" href="lists.html">Lists</a>
+          <a class="nav-link" href="reviews.html">Reviews</a>
+          <a class="nav-link" href="pubs.html#map">Map</a>
+        </nav>
+        <div class="topbar-actions">
+          <button class="nav-search" type="button" data-site-search-toggle aria-label="Search Taproom" aria-expanded="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg>
+          </button>
+          <span class="auth-links" data-auth-nav><a class="nav-link" href="account.html">Join</a><a class="nav-button" href="login.html">Log in</a></span>
+        </div>
+      </div>
+      <div class="site-search-panel" data-site-search-panel aria-hidden="true">
+        <form class="site-search-form" action="pubs.html" method="get" role="search">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg>
+          <label class="visually-hidden" for="site-search-pubs">Search every pub</label>
+          <input id="site-search-pubs" data-site-search-input name="q" type="search" placeholder="Search pub, town or postcode" autocomplete="off" />
+          <button type="submit">Search</button>
+        </form>
+      </div>
+    </header>
+
+    <main class="directory-page-shell">
+      <header class="directory-page-header">
+        <div><p class="section-kicker">The complete guide</p><h1>Find a pub anywhere in Britain.</h1><p>Search almost fifty thousand pubs, or explore the country on the map.</p></div>
+        <span class="directory-count"><strong>49,841</strong> places to start</span>
+      </header>
+
+      <section class="directory" aria-labelledby="directory-title">
+        <div class="view-tabs" role="tablist" aria-label="Choose a directory view">
+          <button id="list-tab" class="view-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="list-panel">Pub list</button>
+          <button id="map-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="map-panel">UK map</button>
+        </div>
+        <div class="directory-heading">
+          <div><h2 id="directory-title">All UK pubs</h2><p id="result-count" class="result-count" aria-live="polite">Loading UK pubs…</p></div>
+          <label class="search-box">
+            <span class="visually-hidden">Filter pubs by name or location</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg>
+            <input id="search" type="search" placeholder="Filter name, town or postcode" autocomplete="off" disabled />
+          </label>
+        </div>
+        <div id="list-panel" role="tabpanel" aria-labelledby="list-tab">
+          <div id="status" class="status" role="status"><span class="spinner" aria-hidden="true"></span><span id="status-message">Opening the UK pub directory…</span></div>
+          <ol id="pub-list" class="pub-list" aria-label="UK pubs"></ol>
+          <button id="show-more" class="show-more" type="button" hidden>Show more pubs</button>
+        </div>
+        <div id="map-panel" role="tabpanel" aria-labelledby="map-tab" hidden>
+          <div id="map-status" class="map-status" role="status"><span class="spinner" aria-hidden="true"></span><span>Preparing the map…</span></div>
+          <div id="pub-map" aria-label="Interactive map of UK pubs"></div>
+        </div>
+        <div id="error" class="error" role="alert" hidden><h3>The pub list could not be loaded</h3><p>Check your connection and try again.</p><button id="retry" type="button">Try again</button></div>
+      </section>
+
+      <footer>Directory data from <a href="https://www.getthedata.com/open-pubs">Open Pubs</a>, derived from Food Standards Agency data. Dataset: August 2024.</footer>
+    </main>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" defer></script>
+    <script src="app.js" defer></script>
+    <script src="site-nav.js" defer></script>
+    <script src="auth-nav.js" defer></script>
+  </body>
+</html>

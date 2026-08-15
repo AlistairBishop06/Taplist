@@ -3,18 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Create an account for the UK Pub List." />
-    <title>Create account · UK Pub List</title>
+    <meta name="description" content="Create a Taproom account." />
+    <title>Create account · Taproom</title>
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="account.css" />
   </head>
   <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="index.html" aria-label="Taproom home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Taproom</span>
+        </a>
+        <nav class="topbar-nav" aria-label="Primary navigation">
+          <a class="nav-link" href="pubs.html">Pubs</a>
+          <a class="nav-link nav-secondary" href="lists.html">Lists</a>
+          <a class="nav-link nav-secondary" href="reviews.html">Reviews</a>
+          <a class="nav-link nav-secondary" href="pubs.html#map">Map</a>
+          <button class="nav-search" type="button" data-site-search-toggle aria-label="Search Taproom" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg></button>
+          <a class="nav-button" href="login.html">Log in</a>
+        </nav>
+      </div>
+      <div class="site-search-panel" data-site-search-panel aria-hidden="true"><form class="site-search-form" action="pubs.html" method="get" role="search"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg><label class="visually-hidden" for="site-search-account">Search every pub</label><input id="site-search-account" data-site-search-input name="q" type="search" placeholder="Search pub, town or postcode" autocomplete="off" /><button type="submit">Search</button></form></div>
+    </header>
+
     <main class="account-shell">
-      <a class="account-back" href="index.html">← Back to all pubs</a>
+      <a class="account-back" href="index.html">← Back to Taproom</a>
 
       <section class="account-card" aria-labelledby="account-title">
-        <p class="eyebrow">Your pub list</p>
-        <h1 id="account-title">Create an account.</h1>
+        <p class="eyebrow">Become a member</p>
+        <h1 id="account-title">Join Taproom</h1>
         <p class="account-intro">
           Your username and email need to be unique. Passwords must contain at least eight characters.
         </p>
@@ -63,5 +81,6 @@
     </main>
 
     <script src="account.js" defer></script>
+    <script src="site-nav.js" defer></script>
   </body>
 </html>

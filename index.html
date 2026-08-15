@@ -3,132 +3,164 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="A simple directory of pubs mapped across the United Kingdom."
-    />
-    <title>UK Pub List</title>
-    <link
-      rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
-    />
+    <meta name="description" content="Taproom is the social guide to pubs across the United Kingdom. Find a local, keep a pub diary and see what the community is drinking." />
+    <title>Taproom — Find your next local</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
-  <body>
-    <main class="page-shell">
-      <nav class="site-nav auth-links" aria-label="Account" data-auth-nav>
-        <a class="account-link" href="account.html">Create account</a>
-        <a class="account-link" href="login.html">Log in</a>
-      </nav>
-
-      <header class="page-header">
-        <p class="eyebrow">United Kingdom</p>
-        <h1>Every pub, one simple place.</h1>
-        <p class="intro">
-          Names and locations for pubs across England, Scotland, Wales and Northern
-          Ireland.
-        </p>
-      </header>
-
-      <section class="directory" aria-labelledby="directory-title">
-        <div class="view-tabs" role="tablist" aria-label="Choose a directory view">
-          <button
-            id="list-tab"
-            class="view-tab is-active"
-            type="button"
-            role="tab"
-            aria-selected="true"
-            aria-controls="list-panel"
-          >
-            List
+  <body class="home-page">
+    <header class="topbar home-topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="index.html" aria-label="Taproom home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Taproom</span>
+        </a>
+        <nav class="topbar-nav topbar-primary" aria-label="Primary navigation">
+          <a class="nav-link" href="pubs.html">Pubs</a>
+          <a class="nav-link" href="lists.html">Lists</a>
+          <a class="nav-link" href="reviews.html">Reviews</a>
+          <a class="nav-link" href="pubs.html#map">Map</a>
+        </nav>
+        <div class="topbar-actions">
+          <button class="nav-search" type="button" data-site-search-toggle aria-label="Search Taproom" aria-expanded="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg>
           </button>
-          <button
-            id="map-tab"
-            class="view-tab"
-            type="button"
-            role="tab"
-            aria-selected="false"
-            aria-controls="map-panel"
-          >
-            Map
-          </button>
+          <span class="auth-links" data-auth-nav>
+            <a class="nav-link" href="account.html">Join</a>
+            <a class="nav-button" href="login.html">Log in</a>
+          </span>
         </div>
+      </div>
+      <div class="site-search-panel" data-site-search-panel aria-hidden="true">
+        <form class="site-search-form" action="pubs.html" method="get" role="search">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg>
+          <label class="visually-hidden" for="site-search-home">Search every pub</label>
+          <input id="site-search-home" data-site-search-input name="q" type="search" placeholder="Search pub, town or postcode" autocomplete="off" />
+          <button type="submit">Search</button>
+        </form>
+      </div>
+    </header>
 
-        <div class="directory-heading">
-          <div>
-            <h2 id="directory-title">Pub directory</h2>
-            <p id="result-count" class="result-count" aria-live="polite">
-              Loading UK pubs…
-            </p>
+    <main>
+      <section class="home-hero" aria-labelledby="hero-title">
+        <img class="hero-backdrop" src="assets/taproom-hero.png" alt="A collage of British pubs, warm snugs, beer taps and friends around a table" fetchpriority="high" />
+        <div class="hero-shade" aria-hidden="true"></div>
+        <div class="hero-content">
+          <p class="hero-kicker"><span aria-hidden="true">●</span> The social pub guide</p>
+          <h1 id="hero-title">Find your next local.</h1>
+          <p class="hero-intro">Discover brilliant pubs, remember every pint and see where Britain is drinking tonight.</p>
+          <form class="hero-search-wrap" action="pubs.html" method="get" role="search">
+            <label class="hero-search">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg>
+              <span class="visually-hidden">Search by pub name, town or postcode</span>
+              <input name="q" type="search" placeholder="Pub name, town or postcode" autocomplete="off" />
+            </label>
+            <button class="hero-search-button" type="submit">Find a pub</button>
+          </form>
+          <div class="hero-quicklinks" aria-label="Popular searches">
+            <span>Try</span><a href="pubs.html?q=London">London</a><a href="pubs.html?q=Manchester">Manchester</a><a href="pubs.html?q=Edinburgh">Edinburgh</a><a href="pubs.html?q=Bristol">Bristol</a>
           </div>
-
-          <label class="search-box">
-            <span class="visually-hidden">Search pubs or locations</span>
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" />
-            </svg>
-            <input
-              id="search"
-              type="search"
-              placeholder="Search name or location"
-              autocomplete="off"
-              disabled
-            />
-          </label>
         </div>
-
-        <div id="list-panel" role="tabpanel" aria-labelledby="list-tab">
-          <div id="status" class="status" role="status">
-            <span class="spinner" aria-hidden="true"></span>
-            <span id="status-message">Opening the UK pub directory…</span>
-          </div>
-
-          <ol id="pub-list" class="pub-list" aria-label="UK pubs"></ol>
-
-          <button id="show-more" class="show-more" type="button" hidden>
-            Show more pubs
-          </button>
-        </div>
-
-        <div id="map-panel" role="tabpanel" aria-labelledby="map-tab" hidden>
-          <div id="map-status" class="map-status" role="status">
-            <span class="spinner" aria-hidden="true"></span>
-            <span>Preparing the map…</span>
-          </div>
-          <div id="pub-map" aria-label="Interactive map of UK pubs"></div>
-        </div>
-
-        <div id="error" class="error" role="alert" hidden>
-          <h3>The pub list could not be loaded</h3>
-          <p>
-            Make sure the app is being served over HTTP, then check your connection
-            and try again.
-          </p>
-          <button id="retry" type="button">Try again</button>
-        </div>
+        <div class="hero-caption"><span class="pint-glyph" aria-hidden="true"></span><span>Every pub has a story</span></div>
       </section>
 
-      <footer>
-        Data from
-        <a href="https://www.getthedata.com/open-pubs">Open Pubs</a>, derived from
-        Food Standards Agency data. Dataset version: August 2024.
-      </footer>
-    </main>
+      <div class="home-shell">
+        <section class="platform-strip" aria-label="Taproom catalogue summary">
+          <div><strong>49,841</strong><span>pubs in the guide</span></div>
+          <div><strong>4 nations</strong><span>one pub diary</span></div>
+          <div><strong>½ stars</strong><span>honest member ratings</span></div>
+          <a href="account.html"><strong>Join in</strong><span>rate your local →</span></a>
+        </section>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
-    <script
-      src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"
-      defer
-    ></script>
-    <script src="app.js" defer></script>
+        <section class="discovery-section" aria-labelledby="popular-title">
+          <div class="section-bar">
+            <div><p class="section-kicker">Where people are heading</p><h2 id="popular-title">Popular pubs this week</h2></div>
+            <a class="section-link" href="pubs.html">Browse all</a>
+          </div>
+          <div class="poster-rail" aria-label="Popular pubs">
+            <article class="pub-poster">
+              <a href="pub.html?id=21444" aria-label="View The Spaniards Inn"><span class="poster-image crop-one"><img src="assets/taproom-hero.png" alt="" /></span><span class="poster-hover"><b>View pub</b><small>NW3, London</small></span></a>
+              <div class="poster-copy"><h3>The Spaniards Inn</h3><p>Hampstead, London</p><span class="mini-rating" title="Google rating">★ 4.5</span></div>
+            </article>
+            <article class="pub-poster">
+              <a href="pub.html?id=127352" aria-label="View Ye Olde Cheshire Cheese"><span class="poster-image crop-two"><img src="assets/taproom-hero.png" alt="" /></span><span class="poster-hover"><b>View pub</b><small>EC4, London</small></span></a>
+              <div class="poster-copy"><h3>Ye Olde Cheshire Cheese</h3><p>Fleet Street, London</p><span class="mini-rating" title="Google rating">★ 4.4</span></div>
+            </article>
+            <article class="pub-poster">
+              <a href="pub.html?id=202141" aria-label="View Sheep Heid Inn"><span class="poster-image crop-three"><img src="assets/taproom-hero.png" alt="" /></span><span class="poster-hover"><b>View pub</b><small>EH15, Edinburgh</small></span></a>
+              <div class="poster-copy"><h3>Sheep Heid Inn</h3><p>Duddingston, Edinburgh</p><span class="mini-rating" title="Google rating">★ 4.4</span></div>
+            </article>
+            <article class="pub-poster">
+              <a href="pub.html?id=231883" aria-label="View The Pot Still"><span class="poster-image crop-four"><img src="assets/taproom-hero.png" alt="" /></span><span class="poster-hover"><b>View pub</b><small>G2, Glasgow</small></span></a>
+              <div class="poster-copy"><h3>The Pot Still</h3><p>Hope Street, Glasgow</p><span class="mini-rating" title="Google rating">★ 4.8</span></div>
+            </article>
+            <article class="pub-poster">
+              <a href="pub.html?id=326179" aria-label="View Marble Arch Inn"><span class="poster-image crop-five"><img src="assets/taproom-hero.png" alt="" /></span><span class="poster-hover"><b>View pub</b><small>M4, Manchester</small></span></a>
+              <div class="poster-copy"><h3>Marble Arch Inn</h3><p>Rochdale Road, Manchester</p><span class="mini-rating" title="Google rating">★ 4.7</span></div>
+            </article>
+            <article class="pub-poster">
+              <a href="pub.html?id=44828" aria-label="View The Old Joint Stock"><span class="poster-image crop-six"><img src="assets/taproom-hero.png" alt="" /></span><span class="poster-hover"><b>View pub</b><small>B2, Birmingham</small></span></a>
+              <div class="poster-copy"><h3>The Old Joint Stock</h3><p>Temple Row, Birmingham</p><span class="mini-rating" title="Google rating">★ 4.4</span></div>
+            </article>
+          </div>
+        </section>
+
+        <div class="dashboard-grid">
+          <section class="discovery-section rated-section" aria-labelledby="nearby-title">
+            <div class="section-bar">
+              <div><p class="section-kicker">Worth the walk</p><h2 id="nearby-title">Highly rated near you</h2></div>
+              <button class="location-button" type="button" data-set-location><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s6-5.2 6-11a6 6 0 1 0-12 0c0 5.8 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg>Set location</button>
+            </div>
+            <ol class="ranked-list">
+              <li><span class="rank">01</span><a href="pub.html?id=94614"><strong>The Eagle</strong><small>Bene't Street, Cambridge</small></a><span class="row-rating" title="Google rating">★ 4.4</span></li>
+              <li><span class="rank">02</span><a href="pub.html?id=239488"><strong>Black Boy Inn</strong><small>Caernarfon, Gwynedd</small></a><span class="row-rating" title="Google rating">★ 4.6</span></li>
+              <li><span class="rank">03</span><a href="pub.html?id=135874"><strong>The Cornish Arms</strong><small>Carbis Bay, St Ives</small></a><span class="row-rating" title="Google rating">★ 4.4</span></li>
+              <li><span class="rank">04</span><a href="pub.html?id=243650"><strong>Old Ship Hackney</strong><small>Hackney, London</small></a><span class="row-rating" title="Google rating">★ 4.4</span></li>
+            </ol>
+          </section>
+
+          <section id="recent-reviews" class="discovery-section activity-section" aria-labelledby="recent-title">
+            <div class="section-bar">
+              <div><p class="section-kicker">Fresh from the community</p><h2 id="recent-title">Recently reviewed</h2></div>
+            <a class="section-link" href="reviews.html">View reviews</a>
+            </div>
+            <div class="activity-feed">
+              <p class="activity-empty">The Taproom diary is ready for its first entries. Start with one of this week’s popular pubs.</p>
+              <article class="activity-item activity-prompt"><span class="avatar avatar-amber" aria-hidden="true">★</span><div><p><a href="pub.html?id=231883">The Pot Still</a></p><blockquote>Be the first Taproom member to review it.</blockquote></div><a class="activity-action" href="pub.html?id=231883#community-reviews">Rate it</a></article>
+              <article class="activity-item activity-prompt"><span class="avatar avatar-green" aria-hidden="true">★</span><div><p><a href="pub.html?id=202141">Sheep Heid Inn</a></p><blockquote>Visited recently? Add it to your pub diary.</blockquote></div><a class="activity-action" href="pub.html?id=202141#community-reviews">Review</a></article>
+              <article class="activity-item activity-prompt"><span class="avatar avatar-blue" aria-hidden="true">★</span><div><p><a href="pub.html?id=326179">Marble Arch Inn</a></p><blockquote>Help other drinkers know what to expect.</blockquote></div><a class="activity-action" href="pub.html?id=326179#community-reviews">Review</a></article>
+            </div>
+          </section>
+        </div>
+
+        <section id="trending-lists" class="discovery-section" aria-labelledby="lists-title">
+          <div class="section-bar">
+            <div><p class="section-kicker">Made by Taproom members</p><h2 id="lists-title">Trending lists</h2></div>
+            <a class="section-link" href="lists.html">View all lists</a>
+          </div>
+          <div class="list-grid">
+            <a class="editorial-list" href="lists.html"><span class="list-stack" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>London's best historic snugs</strong><small>18 pubs · by properpint</small></span><em>1.2k likes</em></a>
+            <a class="editorial-list" href="lists.html"><span class="list-stack stack-green" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Pub gardens worth crossing town for</strong><small>24 pubs · by sunnyintervals</small></span><em>864 likes</em></a>
+            <a class="editorial-list" href="lists.html"><span class="list-stack stack-blue" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>A proper pint in Manchester</strong><small>15 pubs · by northernquarter</small></span><em>721 likes</em></a>
+            <a class="editorial-list" href="lists.html"><span class="list-stack stack-rust" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Sunday roasts worth the train</strong><small>20 pubs · by gravyboat</small></span><em>646 likes</em></a>
+          </div>
+        </section>
+
+        <section class="discovery-section explore-section" aria-labelledby="explore-title">
+          <div class="section-bar"><div><p class="section-kicker">Go somewhere good</p><h2 id="explore-title">Explore by city or region</h2></div></div>
+          <div class="place-grid">
+            <a href="pubs.html?q=London"><strong>London</strong><span>Greater London</span><em>→</em></a><a href="pubs.html?q=Manchester"><strong>Manchester</strong><span>North West</span><em>→</em></a><a href="pubs.html?q=Edinburgh"><strong>Edinburgh</strong><span>Scotland</span><em>→</em></a><a href="pubs.html?q=Cardiff"><strong>Cardiff</strong><span>Wales</span><em>→</em></a><a href="pubs.html?q=Bristol"><strong>Bristol</strong><span>South West</span><em>→</em></a><a href="pubs.html?q=Belfast"><strong>Belfast</strong><span>Northern Ireland</span><em>→</em></a><a href="pubs.html?q=Birmingham"><strong>Birmingham</strong><span>West Midlands</span><em>→</em></a><a href="pubs.html?q=Glasgow"><strong>Glasgow</strong><span>Scotland</span><em>→</em></a>
+          </div>
+        </section>
+
+        <footer class="home-footer">
+          <a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Taproom</a>
+          <p>A social guide to the pubs of England, Scotland, Wales and Northern Ireland.</p>
+          <p class="data-credit">Directory data from <a href="https://www.getthedata.com/open-pubs">Open Pubs</a>, derived from Food Standards Agency data. Dataset: August 2024.</p>
+        </footer>
+      </div>
+    </main>
+    <script src="home.js" defer></script>
+    <script src="site-nav.js" defer></script>
     <script src="auth-nav.js" defer></script>
   </body>
 </html>

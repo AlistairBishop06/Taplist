@@ -7,18 +7,35 @@
       name="description"
       content="UK pub details, opening hours, food, drinks and photographs."
     />
-    <title>Pub profile · UK Pub List</title>
+    <title>Pub profile · Taproom</title>
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="profile.css" />
   </head>
   <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="index.html" aria-label="Taproom home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Taproom</span>
+        </a>
+        <nav class="topbar-nav" aria-label="Primary navigation">
+          <a class="nav-link" href="pubs.html">Pubs</a>
+          <a class="nav-link nav-secondary" href="lists.html">Lists</a>
+          <a class="nav-link nav-secondary" href="reviews.html">Reviews</a>
+          <a class="nav-link nav-secondary" href="pubs.html#map">Map</a>
+          <button class="nav-search" type="button" data-site-search-toggle aria-label="Search Taproom" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg></button>
+          <span class="auth-links" data-auth-nav>
+            <a class="nav-link" href="account.html">Join</a>
+            <a class="nav-button" href="login.html">Log in</a>
+          </span>
+        </nav>
+      </div>
+      <div class="site-search-panel" data-site-search-panel aria-hidden="true"><form class="site-search-form" action="pubs.html" method="get" role="search"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg><label class="visually-hidden" for="site-search-profile">Search every pub</label><input id="site-search-profile" data-site-search-input name="q" type="search" placeholder="Search pub, town or postcode" autocomplete="off" /><button type="submit">Search</button></form></div>
+    </header>
+
     <main class="profile-shell">
       <nav class="profile-nav" aria-label="Profile navigation">
-        <a class="back-link" href="index.html">← Back to all pubs</a>
-        <span class="auth-links" data-auth-nav>
-          <a class="account-link" href="account.html">Create account</a>
-          <a class="account-link" href="login.html">Log in</a>
-        </span>
+        <a class="back-link" href="pubs.html">← Back to all pubs</a>
       </nav>
 
       <div id="profile-status" class="profile-loading" role="status">
@@ -30,7 +47,7 @@
         <p class="eyebrow">Profile unavailable</p>
         <h1>We couldn’t find that pub.</h1>
         <p>Return to the directory and choose a pub from the list or map.</p>
-        <a class="button-link" href="index.html">Open the directory</a>
+        <a class="button-link" href="pubs.html">Open the directory</a>
       </div>
 
       <article id="profile" hidden>
@@ -189,6 +206,7 @@
     </main>
 
     <script src="profile.js" defer></script>
+    <script src="site-nav.js" defer></script>
     <script src="auth-nav.js" defer></script>
   </body>
 </html>

@@ -3,15 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Your UK Pub List account and reviews." />
-    <title>My profile · UK Pub List</title>
+    <meta name="description" content="Your Taproom account and reviews." />
+    <title>My profile · Taproom</title>
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="member.css" />
   </head>
   <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="index.html" aria-label="Taproom home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Taproom</span>
+        </a>
+        <nav class="topbar-nav" aria-label="Primary navigation">
+          <a class="nav-link" href="pubs.html">Pubs</a>
+          <a class="nav-link nav-secondary" href="lists.html">Lists</a>
+          <a class="nav-link nav-secondary" href="reviews.html">Reviews</a>
+          <a class="nav-link nav-secondary" href="pubs.html#map">Map</a>
+          <button class="nav-search" type="button" data-site-search-toggle aria-label="Search Taproom" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg></button>
+          <a class="nav-link is-active" href="me.html">Profile</a>
+        </nav>
+      </div>
+      <div class="site-search-panel" data-site-search-panel aria-hidden="true"><form class="site-search-form" action="pubs.html" method="get" role="search"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg><label class="visually-hidden" for="site-search-member">Search every pub</label><input id="site-search-member" data-site-search-input name="q" type="search" placeholder="Search pub, town or postcode" autocomplete="off" /><button type="submit">Search</button></form></div>
+    </header>
+
     <main class="member-shell">
       <nav class="member-nav" aria-label="Profile navigation">
-        <a class="member-back" href="index.html">← Back to all pubs</a>
+        <a class="member-back" href="index.html">← Back to Taproom</a>
         <button id="logout-button" class="member-logout" type="button" hidden>Log out</button>
       </nav>
 
@@ -41,5 +59,6 @@
     </main>
 
     <script src="me.js" defer></script>
+    <script src="site-nav.js" defer></script>
   </body>
 </html>

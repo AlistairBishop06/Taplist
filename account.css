@@ -1,116 +1,130 @@
 .account-shell {
-  width: min(100% - 32px, 720px);
+  width: min(100% - 32px, 540px);
   margin: 0 auto;
-  padding: 38px 0 72px;
+  padding: 28px 0 60px;
 }
 
 .account-back {
   display: inline-flex;
-  margin-bottom: 54px;
+  margin-bottom: 24px;
   color: var(--muted);
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 750;
   text-decoration: none;
 }
 
 .account-back:hover {
-  color: var(--accent);
+  color: #fff;
 }
 
 .account-card {
-  padding: clamp(26px, 6vw, 58px);
+  padding: clamp(24px, 6vw, 38px);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 6px;
   background: var(--surface);
-  box-shadow: 0 16px 45px rgb(54 46 30 / 7%);
+  box-shadow: var(--shadow);
 }
 
 .account-card h1 {
-  margin-bottom: 18px;
-  font-size: clamp(2.55rem, 8vw, 4.8rem);
+  margin-bottom: 10px;
+  font-size: clamp(1.9rem, 7vw, 2.8rem);
+  font-weight: 820;
 }
 
 .account-intro {
-  max-width: 540px;
-  margin-bottom: 34px;
+  max-width: 440px;
+  margin-bottom: 26px;
   color: var(--muted);
-  line-height: 1.65;
+  font-size: 0.8rem;
+  line-height: 1.55;
 }
 
-#account-form {
+#account-form,
+#login-form {
   display: grid;
-  gap: 22px;
+  gap: 16px;
 }
 
 .account-field {
   display: grid;
-  gap: 8px;
-  color: var(--ink);
-  font-size: 0.86rem;
-  font-weight: 750;
+  gap: 6px;
+  color: #dce2e6;
+  font-size: 0.72rem;
+  font-weight: 800;
 }
 
 .account-field input {
   width: 100%;
-  min-height: 48px;
-  padding: 11px 13px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: white;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  outline: 0;
+  background: #11161a;
   color: var(--ink);
+}
+
+.account-field input:hover {
+  border-color: #56616b;
 }
 
 .account-field input:focus {
   border-color: var(--accent);
-  outline: 3px solid rgb(122 39 26 / 12%);
+  box-shadow: 0 0 0 2px rgb(64 188 105 / 13%);
 }
 
 .account-field small {
-  color: var(--muted);
-  font-size: 0.75rem;
+  color: var(--muted-dark);
+  font-size: 0.64rem;
   font-weight: 500;
 }
 
 .account-submit {
-  min-height: 48px;
-  margin-top: 6px;
-  border: 1px solid var(--accent);
-  border-radius: 8px;
-  background: var(--accent);
-  color: white;
+  min-height: 40px;
+  margin-top: 3px;
+  border: 1px solid var(--accent-dark);
+  border-radius: 4px;
+  background: var(--accent-dark);
+  color: #fff;
   cursor: pointer;
-  font-weight: 800;
+  font-size: 0.76rem;
+  font-weight: 850;
+  letter-spacing: 0.025em;
 }
 
 .account-submit:hover {
-  background: var(--accent-dark);
+  border-color: var(--accent);
+  background: #35a85b;
 }
 
 .account-submit:disabled {
   cursor: wait;
-  opacity: 0.7;
+  opacity: 0.6;
 }
 
 .account-message {
-  margin-top: 24px;
-  padding: 13px 15px;
-  border: 1px solid #b6c4ae;
-  border-radius: 8px;
-  background: #edf4e9;
-  color: #31462b;
-  line-height: 1.5;
+  margin-top: 16px;
+  padding: 9px 10px;
+  border: 1px solid rgb(64 188 105 / 35%);
+  border-radius: 4px;
+  background: rgb(64 188 105 / 8%);
+  color: #8ed5a5;
+  font-size: 0.72rem;
+  line-height: 1.45;
 }
 
 .account-message.is-error {
-  border-color: #d4aaa2;
-  background: #f8eae7;
-  color: #6b2015;
+  border-color: rgb(224 108 101 / 35%);
+  background: rgb(224 108 101 / 8%);
+  color: #ee9c97;
 }
 
 .account-switch {
-  margin: 24px 0 0;
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.7rem;
 }
 
 .account-switch a {
@@ -120,11 +134,11 @@
 
 @media (max-width: 560px) {
   .account-shell {
-    width: min(100% - 20px, 720px);
-    padding-top: 24px;
+    width: min(100% - 20px, 540px);
+    padding-top: 20px;
   }
 
   .account-back {
-    margin-bottom: 38px;
+    margin-bottom: 20px;
   }
 }
