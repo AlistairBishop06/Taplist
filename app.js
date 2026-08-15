@@ -129,9 +129,10 @@ function createRow(pub) {
   const item = document.createElement("li");
   item.className = "pub-row";
 
-  const name = document.createElement("span");
+  const name = document.createElement("a");
   name.className = "pub-name";
   name.textContent = pub.name;
+  name.href = `pub.html?id=${encodeURIComponent(pub.id)}`;
 
   const location = document.createElement("span");
   location.className = "pub-location";
@@ -178,7 +179,10 @@ function createPopup(pub) {
   popup.className = "map-popup";
 
   const name = document.createElement("h3");
-  name.textContent = pub.name;
+  const nameLink = document.createElement("a");
+  nameLink.href = `pub.html?id=${encodeURIComponent(pub.id)}`;
+  nameLink.textContent = pub.name;
+  name.append(nameLink);
 
   const address = document.createElement("p");
   address.textContent = pub.location;
@@ -200,7 +204,16 @@ function createPopup(pub) {
   mapLink.rel = "noreferrer";
   mapLink.textContent = "View on OpenStreetMap";
 
-  popup.append(name, address, authority, coordinates, mapLink);
+  const profileLink = document.createElement("a");
+  profileLink.className = "map-popup-primary-link";
+  profileLink.href = `pub.html?id=${encodeURIComponent(pub.id)}`;
+  profileLink.textContent = "View pub profile";
+
+  const links = document.createElement("div");
+  links.className = "map-popup-links";
+  links.append(profileLink, mapLink);
+
+  popup.append(name, address, authority, coordinates, links);
   return popup;
 }
 

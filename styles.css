@@ -248,6 +248,16 @@ h2 {
   font-size: 1.2rem;
 }
 
+.map-popup h3 a {
+  color: var(--ink);
+  text-decoration-color: rgb(122 39 26 / 35%);
+  text-underline-offset: 3px;
+}
+
+.map-popup h3 a:hover {
+  color: var(--accent);
+}
+
 .map-popup p {
   margin-bottom: 8px;
   line-height: 1.45;
@@ -259,11 +269,26 @@ h2 {
   font-size: 0.78rem;
 }
 
+.map-popup-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 10px;
+}
+
 .map-popup a {
   display: inline-block;
-  margin-top: 5px;
   color: var(--accent);
   font-weight: 700;
+}
+
+.map-popup .map-popup-primary-link {
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: white;
+  text-decoration: none;
 }
 
 .marker-cluster-small,
@@ -315,7 +340,16 @@ h2 {
 }
 
 .pub-name {
+  color: var(--ink);
   font-weight: 700;
+  text-decoration-color: rgb(122 39 26 / 35%);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.pub-name:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
 }
 
 .pub-location {

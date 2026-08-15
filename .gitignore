@@ -1,0 +1,4 @@
+.tools/
+.scraper-work/
+data/google-enrichment/
+server*.log

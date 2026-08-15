@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="UK pub details, opening hours, food, drinks and photographs."
+    />
+    <title>Pub profile · UK Pub List</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="profile.css" />
+  </head>
+  <body>
+    <main class="profile-shell">
+      <a class="back-link" href="index.html">← Back to all pubs</a>
+
+      <div id="profile-status" class="profile-loading" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Opening pub profile…</span>
+      </div>
+
+      <div id="profile-error" class="profile-error" role="alert" hidden>
+        <p class="eyebrow">Profile unavailable</p>
+        <h1>We couldn’t find that pub.</h1>
+        <p>Return to the directory and choose a pub from the list or map.</p>
+        <a class="button-link" href="index.html">Open the directory</a>
+      </div>
+
+      <article id="profile" hidden>
+        <header class="profile-header">
+          <div class="profile-heading">
+            <p id="pub-type" class="profile-badge">Pub</p>
+            <h1 id="pub-name"></h1>
+            <p id="pub-address" class="profile-address"></p>
+            <p id="location-note" class="location-note"></p>
+            <div id="profile-actions" class="profile-actions"></div>
+          </div>
+        </header>
+
+        <p id="live-status" class="live-status" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          Looking for current information and photographs online…
+        </p>
+
+        <div id="source-badges" class="source-badges" aria-label="Information sources">
+          <span>Open Pubs</span>
+        </div>
+
+        <section class="profile-section" aria-labelledby="photos-title">
+          <div class="section-heading">
+            <p class="eyebrow">Gallery</p>
+            <h2 id="photos-title">Pictures</h2>
+          </div>
+          <div id="photo-gallery" class="photo-gallery">
+            <p class="unavailable">Looking for matching venue photographs…</p>
+          </div>
+        </section>
+
+        <div class="profile-content">
+          <section class="profile-section overview" aria-labelledby="about-title">
+            <div class="section-heading">
+              <p class="eyebrow">About</p>
+              <h2 id="about-title">About this pub</h2>
+            </div>
+            <p id="pub-description" class="description"></p>
+          </section>
+
+          <section class="detail-grid" aria-label="Pub details">
+            <article class="detail-card">
+              <p class="detail-kicker">Visiting</p>
+              <h2>Opening hours</h2>
+              <p id="opening-hours" class="hours-value"></p>
+            </article>
+
+            <article class="detail-card">
+              <p class="detail-kicker">Kitchen</p>
+              <h2>Food service</h2>
+              <p id="food-details"></p>
+              <p id="food-hours" class="hours-value"></p>
+            </article>
+
+            <article class="detail-card">
+              <p class="detail-kicker">At the bar</p>
+              <h2>Draught & drinks</h2>
+              <ul id="drink-details" class="detail-list"></ul>
+            </article>
+
+            <article class="detail-card">
+              <p class="detail-kicker">Useful to know</p>
+              <h2>Facilities</h2>
+              <div id="facility-list" class="facility-list"></div>
+            </article>
+
+            <article class="detail-card">
+              <p class="detail-kicker">What is available</p>
+              <h2>Offerings</h2>
+              <div id="offering-list" class="facility-list"></div>
+            </article>
+
+            <article class="detail-card hygiene-card">
+              <p class="detail-kicker">Food Standards Agency</p>
+              <h2>Food hygiene</h2>
+              <div id="hygiene-details">
+                <p class="unavailable">Looking for a current matching inspection record…</p>
+              </div>
+            </article>
+
+            <article class="detail-card">
+              <p class="detail-kicker">Public listings</p>
+              <h2>Ratings & status</h2>
+              <div id="public-rating">
+                <p class="unavailable">No additional public rating source is configured.</p>
+              </div>
+            </article>
+          </section>
+
+          <section id="menu-section" class="profile-section" aria-labelledby="menu-title">
+            <div class="section-heading">
+              <p class="eyebrow">Food & drink</p>
+              <h2 id="menu-title">Menu</h2>
+            </div>
+            <div id="menu-content"></div>
+          </section>
+
+          <section class="profile-section" aria-labelledby="contact-title">
+            <div class="section-heading">
+              <p class="eyebrow">Details</p>
+              <h2 id="contact-title">Contact & location</h2>
+            </div>
+            <dl id="contact-details" class="contact-details"></dl>
+          </section>
+        </div>
+
+        <footer class="profile-sources">
+          Core listing data comes from
+          <a href="https://www.getthedata.com/open-pubs">Open Pubs</a>. Extra details
+          are requested from the Food Standards Agency, OpenStreetMap, Wikimedia and
+          a locally run gosom/google-maps-scraper cache. Google photo and menu URLs are
+          streamed from their original hosts and are not stored by this app. The scraper's
+          MIT licence covers its code, not third-party listing content. Information can be
+          incomplete or out of date, so confirm important details with the venue.
+        </footer>
+      </article>
+    </main>
+
+    <script src="profile.js" defer></script>
+  </body>
+</html>
