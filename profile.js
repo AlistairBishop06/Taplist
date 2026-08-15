@@ -438,6 +438,7 @@ function addContact(list, label, value, href = "") {
 function renderActions(pub, tags = {}, google = null, scraped = null) {
   const actions = document.querySelector("#profile-actions");
   actions.replaceChildren();
+  actions.removeAttribute("aria-label");
   const website = safeUrl(
     scraped?.website || google?.websiteUri || firstTag(tags, ["contact:website", "website", "url"]),
   );
@@ -464,6 +465,8 @@ function renderActions(pub, tags = {}, google = null, scraped = null) {
 function renderContact(pub, tags = {}, osmElement = null, google = null, scraped = null) {
   const list = document.querySelector("#contact-details");
   list.replaceChildren();
+  list.classList.remove("skeleton-contact");
+  list.removeAttribute("aria-label");
   const website = safeUrl(
     scraped?.website || google?.websiteUri || firstTag(tags, ["contact:website", "website", "url"]),
   );
@@ -540,6 +543,8 @@ function generatedDescription(pub, tags, type) {
 function renderDrinks(tags, google = null, scraped = null) {
   const list = document.querySelector("#drink-details");
   list.replaceChildren();
+  list.classList.remove("skeleton-copy");
+  list.removeAttribute("aria-label");
   const drinks = [];
 
   if (tags.brewery && tags.brewery !== "yes") {
@@ -578,6 +583,7 @@ function renderDrinks(tags, google = null, scraped = null) {
 function renderFacilities(tags, google = null, scraped = null) {
   const container = document.querySelector("#facility-list");
   container.replaceChildren();
+  container.removeAttribute("aria-label");
   const options = [
     [tags.outdoor_seating === "yes" || google?.outdoorSeating, "Outdoor seating"],
     [tags.beer_garden === "yes", "Beer garden"],
@@ -622,6 +628,7 @@ function renderFacilities(tags, google = null, scraped = null) {
 function renderOfferings(scraped = null) {
   const container = document.querySelector("#offering-list");
   container.replaceChildren();
+  container.removeAttribute("aria-label");
   const offerings = scraperOptions(scraped, ["offerings", "popular_for"]);
   if (!offerings.length) {
     const message = document.createElement("p");
@@ -649,6 +656,7 @@ function formatDate(value) {
 function renderHygiene(record) {
   const container = document.querySelector("#hygiene-details");
   container.replaceChildren();
+  container.removeAttribute("aria-label");
 
   if (!record) {
     const message = document.createElement("p");
@@ -686,6 +694,7 @@ function renderHygiene(record) {
 function renderPublicRating(google, scraped = null) {
   const container = document.querySelector("#public-rating");
   container.replaceChildren();
+  container.removeAttribute("aria-label");
 
   const ratingValue = scraped?.rating || google?.rating;
   if (!ratingValue) {
@@ -728,6 +737,7 @@ function renderSources({ fsa, osm, google, scraped, wikipedia, photos }) {
     photos.length && "External venue photography",
   ].filter(Boolean);
   container.replaceChildren();
+  container.setAttribute("aria-label", "Information sources");
   for (const name of names) {
     const badge = document.createElement("span");
     badge.textContent = name;
@@ -738,6 +748,8 @@ function renderSources({ fsa, osm, google, scraped, wikipedia, photos }) {
 function renderMenu(tags, scraped = null) {
   const container = document.querySelector("#menu-content");
   container.replaceChildren();
+  container.classList.remove("skeleton-menu");
+  container.removeAttribute("aria-label");
   const menu = safeUrl(scraped?.menu?.link || firstTag(tags, ["menu", "website:menu", "contact:menu"]));
   const menuPictures = (scraped?.images ?? []).filter((image) => /menu/i.test(image.title));
 
@@ -751,20 +763,24 @@ function renderMenu(tags, scraped = null) {
 
   for (const picture of menuPictures) {
     const image = document.createElement("img");
-    image.className = "menu-preview";
+    image.className = "menu-preview is-loading";
     image.src = picture.url;
     image.alt = `${picture.title} picture for ${scraped.title || "the pub"}`;
     image.loading = "lazy";
     image.referrerPolicy = "no-referrer";
+    image.addEventListener("load", () => image.classList.remove("is-loading"), { once: true });
+    image.addEventListener("error", () => image.remove(), { once: true });
     container.append(image);
   }
 
   if (/\.(avif|gif|jpe?g|png|webp)(?:\?|#|$)/i.test(menu)) {
     const image = document.createElement("img");
-    image.className = "menu-preview";
+    image.className = "menu-preview is-loading";
     image.src = menu;
     image.alt = "Pub menu";
     image.loading = "lazy";
+    image.addEventListener("load", () => image.classList.remove("is-loading"), { once: true });
+    image.addEventListener("error", () => image.remove(), { once: true });
     container.append(image);
   }
 
@@ -786,26 +802,16 @@ function renderLocalProfile(pub) {
     pub.coordinateSource === "postcode"
       ? "Map position is approximate and based on the postcode centre."
       : "Map position supplied by the source dataset.";
-  document.querySelector("#pub-description").textContent =
-    `${pub.name} is a pub in ${pub.localAuthority}. Live community data is being checked for more details.`;
-  document.querySelector("#opening-hours").textContent =
-    "Hours have not been added to the open data.";
-  document.querySelector("#food-details").textContent =
-    "Food information has not been added to the open data.";
-  document.querySelector("#food-hours").textContent = "";
-  renderActions(pub);
-  renderContact(pub);
-  renderDrinks({});
-  renderFacilities({});
-  renderOfferings();
-  renderMenu({});
-  renderHygiene(null);
-  renderPublicRating(null);
 }
 
 function renderOnlineDetails(pub, osmElement, fsa, google, scraped, wikipedia) {
   const tags = osmElement?.tags ?? {};
   const type = typeFor(pub, tags, fsa, google, scraped);
+  for (const selector of ["#pub-description", "#opening-hours", "#food-details", "#food-hours"]) {
+    const element = document.querySelector(selector);
+    element.classList.remove("skeleton-copy");
+    element.removeAttribute("aria-label");
+  }
   document.querySelector("#pub-type").textContent = type;
   document.querySelector("#pub-description").textContent =
     scraped?.description || google?.editorialSummary?.text || wikipedia?.extract || generatedDescription(pub, tags, type);
@@ -1005,14 +1011,35 @@ function renderPhotos(pub, photos) {
     return;
   }
 
+  let settledPhotos = 0;
+  let loadedPhotos = 0;
+  const settlePhoto = (loaded) => {
+    settledPhotos += 1;
+    if (loaded) loadedPhotos += 1;
+    if (settledPhotos === photos.length && loadedPhotos === 0) {
+      const message = document.createElement("p");
+      message.className = "unavailable";
+      message.textContent = "No clearly matching photographs could be loaded for this pub.";
+      gallery.append(message);
+    }
+  };
+
   for (const photo of photos) {
     const figure = document.createElement("figure");
-    figure.className = "photo-card";
+    figure.className = "photo-card skeleton";
     const image = document.createElement("img");
     image.src = photo.url;
     image.alt = photo.description || `${pub.name} photograph`;
     image.loading = "lazy";
     image.referrerPolicy = "no-referrer";
+    image.addEventListener("load", () => {
+      figure.classList.remove("skeleton");
+      settlePhoto(true);
+    }, { once: true });
+    image.addEventListener("error", () => {
+      figure.remove();
+      settlePhoto(false);
+    }, { once: true });
     const caption = document.createElement("figcaption");
     const link = document.createElement("a");
     link.href = photo.sourceUrl;
@@ -1351,6 +1378,7 @@ async function initialiseProfile() {
     const photos = await fetchPhotos(pub, osmElement?.tags ?? {}, google, scraped, wikipedia);
     renderPhotos(pub, photos);
     renderSources({ fsa, osm: osmElement, google, scraped, wikipedia, photos });
+    profile.setAttribute("aria-busy", "false");
     liveStatus.classList.add("is-complete");
     const sourceCount = [osmElement, fsa, google, scraped, wikipedia].filter(Boolean).length;
     liveStatus.lastChild.textContent = sourceCount

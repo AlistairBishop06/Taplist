@@ -38,9 +38,20 @@
         <a class="back-link" href="pubs.html">← Back to all pubs</a>
       </nav>
 
-      <div id="profile-status" class="profile-loading" role="status">
-        <span class="spinner" aria-hidden="true"></span>
-        <span>Opening pub profile…</span>
+      <div id="profile-status" class="profile-loading profile-skeleton-screen" role="status">
+        <span class="visually-hidden">Opening pub profile…</span>
+        <div class="skeleton-profile-heading" aria-hidden="true">
+          <span class="skeleton skeleton-badge"></span>
+          <span class="skeleton skeleton-title"></span>
+          <span class="skeleton skeleton-line skeleton-line-medium"></span>
+          <span class="skeleton skeleton-line skeleton-line-short"></span>
+        </div>
+        <div class="skeleton-gallery" aria-hidden="true">
+          <span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span>
+        </div>
+        <div class="skeleton-card-grid" aria-hidden="true">
+          <span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span>
+        </div>
       </div>
 
       <div id="profile-error" class="profile-error" role="alert" hidden>
@@ -50,14 +61,16 @@
         <a class="button-link" href="pubs.html">Open the directory</a>
       </div>
 
-      <article id="profile" hidden>
+      <article id="profile" aria-busy="true" hidden>
         <header class="profile-header">
           <div class="profile-heading">
             <p id="pub-type" class="profile-badge">Pub</p>
             <h1 id="pub-name"></h1>
             <p id="pub-address" class="profile-address"></p>
             <p id="location-note" class="location-note"></p>
-            <div id="profile-actions" class="profile-actions"></div>
+            <div id="profile-actions" class="profile-actions" aria-label="Loading pub links">
+              <span class="skeleton skeleton-button"></span><span class="skeleton skeleton-button"></span><span class="skeleton skeleton-button"></span>
+            </div>
             <button id="save-to-list-button" class="save-to-list-button" type="button" aria-expanded="false" aria-controls="save-to-list-panel">+ Add to list</button>
           </div>
         </header>
@@ -78,8 +91,8 @@
           Looking for current information and photographs online…
         </p>
 
-        <div id="source-badges" class="source-badges" aria-label="Information sources">
-          <span>Open Pubs</span>
+        <div id="source-badges" class="source-badges" aria-label="Loading information sources">
+          <span class="skeleton skeleton-chip"></span><span class="skeleton skeleton-chip"></span><span class="skeleton skeleton-chip"></span>
         </div>
 
         <section class="profile-section" aria-labelledby="photos-title">
@@ -88,7 +101,9 @@
             <h2 id="photos-title">Pictures</h2>
           </div>
           <div id="photo-gallery" class="photo-gallery">
-            <p class="unavailable">Looking for matching venue photographs…</p>
+            <span class="skeleton skeleton-photo"></span>
+            <span class="skeleton skeleton-photo"></span>
+            <span class="skeleton skeleton-photo"></span>
           </div>
         </section>
 
@@ -98,46 +113,50 @@
               <p class="eyebrow">About</p>
               <h2 id="about-title">About this pub</h2>
             </div>
-            <p id="pub-description" class="description"></p>
+            <p id="pub-description" class="description skeleton-copy" aria-label="Loading pub description">
+              <span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line skeleton-line-medium"></span>
+            </p>
           </section>
 
           <section class="detail-grid" aria-label="Pub details">
             <article class="detail-card">
               <p class="detail-kicker">Visiting</p>
               <h2>Opening hours</h2>
-              <p id="opening-hours" class="hours-value"></p>
+              <p id="opening-hours" class="hours-value skeleton-copy" aria-label="Loading opening hours">
+                <span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line skeleton-line-short"></span>
+              </p>
             </article>
 
             <article class="detail-card">
               <p class="detail-kicker">Kitchen</p>
               <h2>Food service</h2>
-              <p id="food-details"></p>
-              <p id="food-hours" class="hours-value"></p>
+              <p id="food-details" class="skeleton-copy" aria-label="Loading food information"><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line skeleton-line-medium"></span></p>
+              <p id="food-hours" class="hours-value skeleton-copy"><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line skeleton-line-short"></span></p>
             </article>
 
             <article class="detail-card">
               <p class="detail-kicker">At the bar</p>
               <h2>Draught & drinks</h2>
-              <ul id="drink-details" class="detail-list"></ul>
+              <ul id="drink-details" class="detail-list skeleton-copy" aria-label="Loading drink information"><li class="skeleton skeleton-line"></li><li class="skeleton skeleton-line skeleton-line-medium"></li><li class="skeleton skeleton-line skeleton-line-short"></li></ul>
             </article>
 
             <article class="detail-card">
               <p class="detail-kicker">Useful to know</p>
               <h2>Facilities</h2>
-              <div id="facility-list" class="facility-list"></div>
+              <div id="facility-list" class="facility-list" aria-label="Loading facilities"><span class="skeleton skeleton-chip"></span><span class="skeleton skeleton-chip"></span><span class="skeleton skeleton-chip"></span><span class="skeleton skeleton-chip"></span></div>
             </article>
 
             <article class="detail-card">
               <p class="detail-kicker">What is available</p>
               <h2>Offerings</h2>
-              <div id="offering-list" class="facility-list"></div>
+              <div id="offering-list" class="facility-list" aria-label="Loading offerings"><span class="skeleton skeleton-chip"></span><span class="skeleton skeleton-chip"></span><span class="skeleton skeleton-chip"></span></div>
             </article>
 
             <article class="detail-card hygiene-card">
               <p class="detail-kicker">Food Standards Agency</p>
               <h2>Food hygiene</h2>
               <div id="hygiene-details">
-                <p class="unavailable">Looking for a current matching inspection record…</p>
+                <div class="skeleton-copy" aria-label="Loading food hygiene information"><span class="skeleton skeleton-rating"></span><span class="skeleton skeleton-line skeleton-line-medium"></span><span class="skeleton skeleton-line"></span></div>
               </div>
             </article>
 
@@ -145,7 +164,7 @@
               <p class="detail-kicker">Public listings</p>
               <h2>Ratings & status</h2>
               <div id="public-rating">
-                <p class="unavailable">No additional public rating source is configured.</p>
+                <div class="skeleton-copy" aria-label="Loading ratings"><span class="skeleton skeleton-rating"></span><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line skeleton-line-short"></span></div>
               </div>
             </article>
           </section>
@@ -155,7 +174,7 @@
               <p class="eyebrow">Food & drink</p>
               <h2 id="menu-title">Menu</h2>
             </div>
-            <div id="menu-content"></div>
+            <div id="menu-content" class="skeleton-menu" aria-label="Loading menu information"><span class="skeleton"></span><span class="skeleton skeleton-button"></span></div>
           </section>
 
           <section id="community-reviews" class="profile-section" aria-labelledby="reviews-title">
@@ -164,7 +183,7 @@
                 <p class="eyebrow">Community</p>
                 <h2 id="reviews-title">Pub reviews</h2>
               </div>
-              <p id="review-summary" class="review-summary">Loading reviews…</p>
+              <p id="review-summary" class="review-summary"><span class="skeleton skeleton-line skeleton-line-short" aria-label="Loading review summary"></span></p>
             </div>
 
             <div id="review-login-prompt" class="review-login-prompt" hidden>
@@ -192,7 +211,8 @@
             </form>
 
             <div id="review-list" class="review-list">
-              <p class="unavailable">Loading community reviews…</p>
+              <article class="review-card skeleton-review" aria-label="Loading community reviews"><span class="skeleton skeleton-line skeleton-line-short"></span><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line skeleton-line-medium"></span></article>
+              <article class="review-card skeleton-review" aria-hidden="true"><span class="skeleton skeleton-line skeleton-line-short"></span><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line skeleton-line-medium"></span></article>
             </div>
           </section>
 
@@ -201,7 +221,11 @@
               <p class="eyebrow">Details</p>
               <h2 id="contact-title">Contact & location</h2>
             </div>
-            <dl id="contact-details" class="contact-details"></dl>
+            <dl id="contact-details" class="contact-details skeleton-contact" aria-label="Loading contact details">
+              <dt><span class="skeleton skeleton-line skeleton-line-short"></span></dt><dd><span class="skeleton skeleton-line skeleton-line-medium"></span></dd>
+              <dt><span class="skeleton skeleton-line skeleton-line-short"></span></dt><dd><span class="skeleton skeleton-line"></span></dd>
+              <dt><span class="skeleton skeleton-line skeleton-line-short"></span></dt><dd><span class="skeleton skeleton-line skeleton-line-medium"></span></dd>
+            </dl>
           </section>
         </div>
 
