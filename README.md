@@ -117,9 +117,10 @@ but disables this optional connector.
 
 ## Vercel deployment
 
-Vercel detects `server.ts` and runs the existing Node HTTP application as one Fluid
-Compute function. Import the repository with the **Other** framework preset and leave
-the build command and output directory empty. Add the pooled Neon connection string as
+Vercel serves the frontend as static files and routes every `/api/*` request through
+`api/index.mjs`, which delegates to the same request handler used by the local Node
+server. Import the repository with the **Other** framework preset and leave the build
+command and output directory empty. Add the pooled Neon connection string as
 `DATABASE_URL` for Production and Preview, then create a new deployment.
 
 After deployment, open `/api/health`. A working database reports:

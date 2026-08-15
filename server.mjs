@@ -1268,11 +1268,11 @@ async function serveStatic(requestUrl, response) {
   }
 }
 
-const server = createServer(async (request, response) => {
+export async function handleRequest(request, response) {
   const requestUrl = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
 
   try {
-    if (requestUrl.pathname === "/api/health") {
+    if (requestUrl.pathname === "/api" || requestUrl.pathname === "/api/health") {
       await healthCheck(request, response);
       return;
     }
@@ -1325,24 +1325,26 @@ const server = createServer(async (request, response) => {
     console.error(error);
     sendJson(response, 500, { error: "The server could not complete this request." });
   }
-});
+}
 
-const HOST = IS_VERCEL ? "0.0.0.0" : "127.0.0.1";
-server.listen(PORT, HOST, () => {
-  console.log(`Taproom is running on ${HOST}:${PORT}`);
-  if (!GOOGLE_PLACES_API_KEY) {
-    console.log("Google Places enrichment is disabled (GOOGLE_PLACES_API_KEY is not set).");
-  }
-  console.log(
-    DATABASE_URL
-      ? "Neon account storage is configured."
-      : "Account creation is disabled (DATABASE_URL is not set).",
-  );
-  console.log(
-    ENABLE_GOOGLE_MAPS_SCRAPER
-      ? "gosom/google-maps-scraper enrichment is enabled (telemetry disabled; 30-day URL cache)."
-      : IS_VERCEL
-        ? "On-demand gosom scraping is disabled on Vercel; use Google Places or pre-enriched data."
+const IS_MAIN_MODULE = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (IS_MAIN_MODULE) {
+  const HOST = "127.0.0.1";
+  const server = createServer(handleRequest);
+  server.listen(PORT, HOST, () => {
+    console.log(`Taproom is running on ${HOST}:${PORT}`);
+    if (!GOOGLE_PLACES_API_KEY) {
+      console.log("Google Places enrichment is disabled (GOOGLE_PLACES_API_KEY is not set).");
+    }
+    console.log(
+      DATABASE_URL
+        ? "Neon account storage is configured."
+        : "Account creation is disabled (DATABASE_URL is not set).",
+    );
+    console.log(
+      ENABLE_GOOGLE_MAPS_SCRAPER
+        ? "gosom/google-maps-scraper enrichment is enabled (telemetry disabled; 30-day URL cache)."
         : "gosom/google-maps-scraper enrichment is disabled (executable not found or explicitly disabled).",
-  );
-});
+    );
+  });
+}
