@@ -1,0 +1,119 @@
+.account-shell {
+  width: min(100% - 32px, 720px);
+  margin: 0 auto;
+  padding: 38px 0 72px;
+}
+
+.account-back {
+  display: inline-flex;
+  margin-bottom: 54px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.account-back:hover {
+  color: var(--accent);
+}
+
+.account-card {
+  padding: clamp(26px, 6vw, 58px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 16px 45px rgb(54 46 30 / 7%);
+}
+
+.account-card h1 {
+  margin-bottom: 18px;
+  font-size: clamp(2.55rem, 8vw, 4.8rem);
+}
+
+.account-intro {
+  max-width: 540px;
+  margin-bottom: 34px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+#account-form {
+  display: grid;
+  gap: 22px;
+}
+
+.account-field {
+  display: grid;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 750;
+}
+
+.account-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+}
+
+.account-field input:focus {
+  border-color: var(--accent);
+  outline: 3px solid rgb(122 39 26 / 12%);
+}
+
+.account-field small {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.account-submit {
+  min-height: 48px;
+  margin-top: 6px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.account-submit:hover {
+  background: var(--accent-dark);
+}
+
+.account-submit:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.account-message {
+  margin-top: 24px;
+  padding: 13px 15px;
+  border: 1px solid #b6c4ae;
+  border-radius: 8px;
+  background: #edf4e9;
+  color: #31462b;
+  line-height: 1.5;
+}
+
+.account-message.is-error {
+  border-color: #d4aaa2;
+  background: #f8eae7;
+  color: #6b2015;
+}
+
+@media (max-width: 560px) {
+  .account-shell {
+    width: min(100% - 20px, 720px);
+    padding-top: 24px;
+  }
+
+  .account-back {
+    margin-bottom: 38px;
+  }
+}

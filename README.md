@@ -35,6 +35,26 @@ node server.mjs
 
 Then open <http://localhost:8000>.
 
+## Accounts with Neon
+
+The account page is available at <http://localhost:8000/account.html>. Copy
+`.env.example` to `.env`, then replace `DATABASE_URL` with the pooled connection
+string from the **Connect** panel in your Neon project:
+
+```powershell
+Copy-Item .env.example .env
+npm start
+```
+
+On the first account request, the server creates its `accounts` table and
+case-insensitive unique indexes for username and email. Passwords are hashed with
+Node's built-in `scrypt` and are never returned by the API. There are no username or
+password length, character, or complexity rules; username and email must be present,
+and both must be unique. An empty password is accepted as requested.
+
+The `.env` file and `node_modules` are ignored by Git. Never put the Neon connection
+string in browser code or commit it to the repository.
+
 Food Standards Agency, OpenStreetMap and Wikimedia enrichment work without an API
 key. The included local setup uses the official Windows binary for
 `gosom/google-maps-scraper` v1.17.3 at `.tools/google-maps-scraper.exe`. That folder is

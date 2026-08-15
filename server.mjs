@@ -1,7 +1,9 @@
 import { createReadStream } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { createServer } from "node:http";
+import { randomBytes, randomUUID, scrypt } from "node:crypto";
 import { extname, resolve, sep } from "node:path";
+import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import {
   isScraperInstalled,
@@ -12,6 +14,7 @@ import {
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const PORT = Number(process.env.PORT) || 8000;
 const GOOGLE_PLACES_API_KEY = process.env.GOOGLE_PLACES_API_KEY ?? "";
+const DATABASE_URL = process.env.DATABASE_URL ?? "";
 const ENABLE_GOOGLE_MAPS_SCRAPER =
   process.env.ENABLE_GOOGLE_MAPS_SCRAPER !== "0" && isScraperInstalled();
 const MIME_TYPES = {
@@ -29,6 +32,89 @@ const googleUsage = { day: "", total: 0, byAddress: new Map() };
 const scraperUsage = { day: "", total: 0, byAddress: new Map() };
 const scraperJobs = new Map();
 let scraperQueue = Promise.resolve();
+const accountUsage = new Map();
+const scryptAsync = promisify(scrypt);
+let databasePromise = null;
+
+async function database() {
+  if (!DATABASE_URL) return null;
+  if (!databasePromise) {
+    databasePromise = (async () => {
+      const { neon } = await import("@neondatabase/serverless");
+      const sql = neon(DATABASE_URL);
+      await sql`
+        CREATE TABLE IF NOT EXISTS accounts (
+          id UUID PRIMARY KEY,
+          username TEXT NOT NULL,
+          username_normalized TEXT NOT NULL,
+          email TEXT NOT NULL,
+          email_normalized TEXT NOT NULL,
+          password_hash TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE UNIQUE INDEX IF NOT EXISTS accounts_username_normalized_unique
+        ON accounts (username_normalized)
+      `;
+      await sql`
+        CREATE UNIQUE INDEX IF NOT EXISTS accounts_email_normalized_unique
+        ON accounts (email_normalized)
+      `;
+      return sql;
+    })().catch((error) => {
+      databasePromise = null;
+      throw error;
+    });
+  }
+  return databasePromise;
+}
+
+function allowAccountCreation(request) {
+  const now = Date.now();
+  const address = request.socket.remoteAddress ?? "unknown";
+  const recent = (accountUsage.get(address) ?? []).filter((time) => now - time < 60 * 60 * 1_000);
+  if (recent.length >= 20) return false;
+  recent.push(now);
+  accountUsage.set(address, recent);
+  return true;
+}
+
+function normalizedIdentity(value) {
+  return value.trim().normalize("NFKC").toLocaleLowerCase("en-GB");
+}
+
+async function hashPassword(password) {
+  const salt = randomBytes(16);
+  const derived = await scryptAsync(password, salt, 64, { N: 16_384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
+  return `scrypt-v1$16384$8$1$${salt.toString("base64url")}$${derived.toString("base64url")}`;
+}
+
+async function readJsonBody(request) {
+  if (!/^application\/json(?:;|$)/i.test(request.headers["content-type"] ?? "")) {
+    const error = new Error("Content-Type must be application/json.");
+    error.status = 415;
+    throw error;
+  }
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > 1_048_576) {
+      const error = new Error("Request body is too large.");
+      error.status = 413;
+      throw error;
+    }
+    chunks.push(chunk);
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch {
+    const error = new Error("Request body must contain valid JSON.");
+    error.status = 400;
+    throw error;
+  }
+}
 
 function parseCsv(csv) {
   const rows = [];
@@ -136,6 +222,80 @@ function sendJson(response, status, value) {
     "Cache-Control": "no-store",
   });
   response.end(JSON.stringify(value));
+}
+
+async function createAccount(request, response) {
+  if (request.method !== "POST") {
+    response.writeHead(405, { Allow: "POST", "Cache-Control": "no-store" });
+    response.end();
+    return;
+  }
+  if (!DATABASE_URL) {
+    sendJson(response, 503, { error: "Account creation is not configured yet." });
+    return;
+  }
+  if (!allowAccountCreation(request)) {
+    sendJson(response, 429, { error: "Too many account creation attempts. Try again later." });
+    return;
+  }
+
+  let body;
+  try {
+    body = await readJsonBody(request);
+  } catch (error) {
+    sendJson(response, error.status || 400, { error: error.message });
+    return;
+  }
+
+  if (typeof body?.username !== "string" || typeof body?.email !== "string" ||
+      typeof body?.password !== "string") {
+    sendJson(response, 400, { error: "Username, email and password must be text values." });
+    return;
+  }
+
+  const username = body.username.trim();
+  const email = body.email.trim();
+  if (!username || !email) {
+    sendJson(response, 400, { error: "Enter a username and email. The password may be any value." });
+    return;
+  }
+
+  const usernameNormalized = normalizedIdentity(username);
+  const emailNormalized = normalizedIdentity(email);
+  const sql = await database();
+  const conflicts = await sql`
+    SELECT username_normalized, email_normalized
+    FROM accounts
+    WHERE username_normalized = ${usernameNormalized}
+       OR email_normalized = ${emailNormalized}
+  `;
+  const usernameTaken = conflicts.some((account) => account.username_normalized === usernameNormalized);
+  const emailTaken = conflicts.some((account) => account.email_normalized === emailNormalized);
+  if (usernameTaken || emailTaken) {
+    const fields = [usernameTaken && "username", emailTaken && "email"].filter(Boolean).join(" and ");
+    sendJson(response, 409, { error: `That ${fields} is already in use.` });
+    return;
+  }
+
+  const id = randomUUID();
+  const passwordHash = await hashPassword(body.password);
+  try {
+    const [account] = await sql`
+      INSERT INTO accounts (
+        id, username, username_normalized, email, email_normalized, password_hash
+      ) VALUES (
+        ${id}, ${username}, ${usernameNormalized}, ${email}, ${emailNormalized}, ${passwordHash}
+      )
+      RETURNING id, username, email, created_at
+    `;
+    sendJson(response, 201, { account });
+  } catch (error) {
+    if (error?.code === "23505" || /duplicate key|unique constraint/i.test(error?.message ?? "")) {
+      sendJson(response, 409, { error: "That username or email is already in use." });
+      return;
+    }
+    throw error;
+  }
 }
 
 async function scrapedGooglePlace(request, requestUrl, response) {
@@ -341,6 +501,10 @@ const server = createServer(async (request, response) => {
   const requestUrl = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
 
   try {
+    if (requestUrl.pathname === "/api/accounts") {
+      await createAccount(request, response);
+      return;
+    }
     if (requestUrl.pathname === "/api/google-place") {
       await googlePlace(request, requestUrl, response);
       return;
@@ -365,6 +529,11 @@ server.listen(PORT, "127.0.0.1", () => {
   if (!GOOGLE_PLACES_API_KEY) {
     console.log("Google Places enrichment is disabled (GOOGLE_PLACES_API_KEY is not set).");
   }
+  console.log(
+    DATABASE_URL
+      ? "Neon account storage is configured."
+      : "Account creation is disabled (DATABASE_URL is not set).",
+  );
   console.log(
     ENABLE_GOOGLE_MAPS_SCRAPER
       ? "gosom/google-maps-scraper enrichment is enabled (telemetry disabled; 30-day URL cache)."

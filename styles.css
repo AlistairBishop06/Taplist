@@ -38,6 +38,31 @@ a {
   padding: 72px 0 36px;
 }
 
+.site-nav {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 42px;
+}
+
+.account-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.account-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .page-header {
   max-width: 680px;
   margin-bottom: 52px;

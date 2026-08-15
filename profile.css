@@ -4,9 +4,16 @@
   padding: 38px 0 56px;
 }
 
+.profile-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 54px;
+}
+
 .back-link {
   display: inline-flex;
-  margin-bottom: 54px;
   color: var(--muted);
   font-size: 0.9rem;
   font-weight: 700;
@@ -359,6 +366,10 @@
   }
 
   .back-link {
+    margin-bottom: 0;
+  }
+
+  .profile-nav {
     margin-bottom: 38px;
   }
 

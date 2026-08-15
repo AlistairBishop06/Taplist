@@ -1,4 +1,7 @@
 .tools/
 .scraper-work/
+.env
+.env.local
+node_modules/
 data/google-enrichment/
 server*.log

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Create an account for the UK Pub List." />
+    <title>Create account · UK Pub List</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="account.css" />
+  </head>
+  <body>
+    <main class="account-shell">
+      <a class="account-back" href="index.html">← Back to all pubs</a>
+
+      <section class="account-card" aria-labelledby="account-title">
+        <p class="eyebrow">Your pub list</p>
+        <h1 id="account-title">Create an account.</h1>
+        <p class="account-intro">
+          Choose any username and password. Your username and email simply need to be unique.
+        </p>
+
+        <form id="account-form" novalidate>
+          <label class="account-field">
+            <span>Username</span>
+            <input
+              id="username"
+              name="username"
+              type="text"
+              autocomplete="username"
+              aria-describedby="username-note"
+            />
+            <small id="username-note">No length or character requirements.</small>
+          </label>
+
+          <label class="account-field">
+            <span>Email</span>
+            <input id="email" name="email" type="text" inputmode="email" autocomplete="email" />
+          </label>
+
+          <label class="account-field">
+            <span>Password</span>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              aria-describedby="password-note"
+            />
+            <small id="password-note">No length or complexity requirements.</small>
+          </label>
+
+          <button id="create-account" class="account-submit" type="submit">
+            Create account
+          </button>
+        </form>
+
+        <div id="account-message" class="account-message" role="status" aria-live="polite" hidden></div>
+      </section>
+    </main>
+
+    <script src="account.js" defer></script>
+  </body>
+</html>

@@ -494,7 +494,26 @@ function renderContact(pub, tags = {}, osmElement = null, google = null, scraped
   }
 }
 
-function typeFor(tags, fsa = null, google = null, scraped = null) {
+function isWetherspoon(pub, tags = {}, google = null, scraped = null) {
+  const identity = [
+    pub?.name,
+    pub?.address,
+    pub?.location,
+    tags.name,
+    tags.brand,
+    tags.operator,
+    tags.website,
+    tags["contact:website"],
+    google?.displayName?.text,
+    google?.websiteUri,
+    scraped?.title,
+    scraped?.website,
+  ].filter(Boolean).join(" ");
+  return /\b(?:j\.?\s*d\.?\s+)?wetherspoons?\b|jdwetherspoon\.com/i.test(identity);
+}
+
+function typeFor(pub, tags, fsa = null, google = null, scraped = null) {
+  if (isWetherspoon(pub, tags, google, scraped)) return "Wetherspoon pub";
   const scrapedFood = scraperOptions(scraped, ["offerings"]).some((option) => /\bfood\b/i.test(option));
   const foodLed = tags.amenity === "restaurant" || Boolean(tags.cuisine) || tags.food === "yes" ||
     /gastropub|restaurant/i.test(scraped?.categories?.join(" ") ?? "") || scrapedFood;
@@ -786,7 +805,7 @@ function renderLocalProfile(pub) {
 
 function renderOnlineDetails(pub, osmElement, fsa, google, scraped, wikipedia) {
   const tags = osmElement?.tags ?? {};
-  const type = typeFor(tags, fsa, google, scraped);
+  const type = typeFor(pub, tags, fsa, google, scraped);
   document.querySelector("#pub-type").textContent = type;
   document.querySelector("#pub-description").textContent =
     scraped?.description || google?.editorialSummary?.text || wikipedia?.extract || generatedDescription(pub, tags, type);
