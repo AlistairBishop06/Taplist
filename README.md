@@ -3,6 +3,18 @@
 A dependency-free web app that lists 49,841 UK pubs and their locations using the
 August 2024 Open Pubs dataset.
 
+The app has two views: a searchable list and a pannable, zoomable map. Map markers
+are clustered for performance and reveal each pub's full address, local authority,
+coordinates, and an OpenStreetMap link when clicked. Leaflet and its marker-cluster
+plugin load from a CDN; map tiles require an internet connection.
+
+Records without venue coordinates use an approximate postcode-centre position from
+[Postcodes.io](https://postcodes.io/). Refresh those bundled fallbacks with:
+
+```powershell
+node scripts/geocode-missing.mjs
+```
+
 ## Run locally
 
 The app must be served over HTTP so the browser can request the pub data:

@@ -8,13 +8,25 @@
       content="A simple directory of pubs mapped across the United Kingdom."
     />
     <title>UK Pub List</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
+    />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <main class="page-shell">
       <header class="page-header">
         <p class="eyebrow">United Kingdom</p>
-        <h1>Every pub, one simple list.</h1>
+        <h1>Every pub, one simple place.</h1>
         <p class="intro">
           Names and locations for pubs across England, Scotland, Wales and Northern
           Ireland.
@@ -22,6 +34,29 @@
       </header>
 
       <section class="directory" aria-labelledby="directory-title">
+        <div class="view-tabs" role="tablist" aria-label="Choose a directory view">
+          <button
+            id="list-tab"
+            class="view-tab is-active"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="list-panel"
+          >
+            List
+          </button>
+          <button
+            id="map-tab"
+            class="view-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="map-panel"
+          >
+            Map
+          </button>
+        </div>
+
         <div class="directory-heading">
           <div>
             <h2 id="directory-title">Pub directory</h2>
@@ -45,16 +80,26 @@
           </label>
         </div>
 
-        <div id="status" class="status" role="status">
-          <span class="spinner" aria-hidden="true"></span>
-          <span id="status-message">Opening the UK pub directory…</span>
+        <div id="list-panel" role="tabpanel" aria-labelledby="list-tab">
+          <div id="status" class="status" role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="status-message">Opening the UK pub directory…</span>
+          </div>
+
+          <ol id="pub-list" class="pub-list" aria-label="UK pubs"></ol>
+
+          <button id="show-more" class="show-more" type="button" hidden>
+            Show more pubs
+          </button>
         </div>
 
-        <ol id="pub-list" class="pub-list" aria-label="UK pubs"></ol>
-
-        <button id="show-more" class="show-more" type="button" hidden>
-          Show more pubs
-        </button>
+        <div id="map-panel" role="tabpanel" aria-labelledby="map-tab" hidden>
+          <div id="map-status" class="map-status" role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Preparing the map…</span>
+          </div>
+          <div id="pub-map" aria-label="Interactive map of UK pubs"></div>
+        </div>
 
         <div id="error" class="error" role="alert" hidden>
           <h3>The pub list could not be loaded</h3>
@@ -73,6 +118,11 @@
       </footer>
     </main>
 
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script
+      src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"
+      defer
+    ></script>
     <script src="app.js" defer></script>
   </body>
 </html>
